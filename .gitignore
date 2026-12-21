@@ -1,0 +1,33 @@
+# Raw and derived data never get committed (Kaggle terms forbid redistribution)
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+kaggle.json
+access_token
+.kaggle/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+
+# Local
+.env
+.DS_Store
+
+# Private planning notes, kept local
+MASTER_PLAN.md
+docs/superpowers/
+docs/briefs/
+.briefs/
+docs/tower-setup.md
+.worktrees/
