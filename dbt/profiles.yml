@@ -4,13 +4,13 @@ subscription_churn_analytics:
     dev:
       type: duckdb
       path: "{{ env_var('KKBOX_WAREHOUSE_PATH', 'data/warehouse.duckdb') }}"
-      threads: 4
-      settings:
+      threads: 1
+      config_options:
         preserve_insertion_order: false
         temp_directory: "{{ env_var('KKBOX_TMP_DIR', 'data/tmp') }}"
     ci:
       type: duckdb
       path: dbt/target/ci.duckdb
       threads: 2
-      settings:
+      config_options:
         preserve_insertion_order: false
