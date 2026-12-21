@@ -175,12 +175,13 @@ def _profile_transactions(con: duckdb.DuckDBPyConnection, bronze_dir: Path) -> d
         union_sql = f"SELECT {tx_cols} FROM read_parquet({only_pq})"
         shared_exact_rows = 0
 
+    con.execute("DROP TABLE IF EXISTS _tx_dedup")
+    raw_union_rows = int(con.execute(f"SELECT COUNT(*) FROM ({union_sql})").fetchone()[0])
+    con.execute(f"CREATE TEMP TABLE _tx_dedup AS SELECT DISTINCT * FROM ({union_sql})")
+
     counts_row = con.execute(
-        f"""
-        WITH raw_union AS ({union_sql}),
-             dedup AS (SELECT DISTINCT * FROM raw_union)
+        """
         SELECT
-            (SELECT COUNT(*) FROM raw_union) AS raw_union_rows,
             COUNT(*) AS exact_distinct_rows,
             MIN(transaction_date) AS min_tx_date,
             MAX(transaction_date) AS max_tx_date,
@@ -234,19 +235,18 @@ def _profile_transactions(con: duckdb.DuckDBPyConnection, bronze_dir: Path) -> d
             QUANTILE_CONT(
                 membership_expire_date - transaction_date, 0.95
             ) FILTER (WHERE is_cancel = 1) AS cancel_delta_p95
-        FROM dedup
+        FROM _tx_dedup
         """
     ).fetchone()
     assert counts_row is not None
 
     same_day_pairs = con.execute(
-        f"""
-        WITH raw_union AS ({union_sql}),
-             dedup AS (SELECT DISTINCT * FROM raw_union)
+        """
         SELECT COUNT(*) FROM (
             SELECT msno, transaction_date
-            FROM dedup
-            WHERE transaction_date IS NOT NULL
+            FROM _tx_dedup
+            WHERE msno IS NOT NULL
+              AND transaction_date IS NOT NULL
             GROUP BY msno, transaction_date
             HAVING MAX(CASE WHEN is_cancel = 0 THEN 1 ELSE 0 END) = 1
                AND MAX(CASE WHEN is_cancel = 1 THEN 1 ELSE 0 END) = 1
@@ -255,34 +255,35 @@ def _profile_transactions(con: duckdb.DuckDBPyConnection, bronze_dir: Path) -> d
     ).fetchone()
     assert same_day_pairs is not None
 
-    raw_union_rows = int(counts_row[0])
-    exact_distinct_rows = int(counts_row[1])
+    con.execute("DROP TABLE IF EXISTS _tx_dedup")
+
+    exact_distinct_rows = int(counts_row[0])
 
     return {
         "raw_union_rows": raw_union_rows,
         "exact_distinct_rows": exact_distinct_rows,
         "exact_duplicates_count": raw_union_rows - exact_distinct_rows,
         "v1_v2_shared_exact_rows": shared_exact_rows,
-        "min_tx_date": _fmt_date(counts_row[2]),
-        "max_tx_date": _fmt_date(counts_row[3]),
-        "min_expire_date": _fmt_date(counts_row[4]),
-        "max_expire_date": _fmt_date(counts_row[5]),
-        "tx_date_out_of_range_count": int(counts_row[6]),
-        "expire_date_out_of_range_count": int(counts_row[7]),
-        "payment_plan_days_le_0_count": int(counts_row[8]),
-        "payment_plan_days_gt_450_count": int(counts_row[9]),
-        "short_plan_lt_28_count": int(counts_row[10]),
-        "actual_amount_paid_eq_0_non_cancel_count": int(counts_row[11]),
-        "discount_tx_count": int(counts_row[12]),
-        "expire_before_tx_non_cancel_count": int(counts_row[13]),
-        "cancel_rows_count": int(counts_row[14]),
-        "cancel_expire_after_tx_count": int(counts_row[15]),
-        "cancel_expire_eq_tx_count": int(counts_row[16]),
-        "cancel_expire_before_tx_count": int(counts_row[17]),
+        "min_tx_date": _fmt_date(counts_row[1]),
+        "max_tx_date": _fmt_date(counts_row[2]),
+        "min_expire_date": _fmt_date(counts_row[3]),
+        "max_expire_date": _fmt_date(counts_row[4]),
+        "tx_date_out_of_range_count": int(counts_row[5]),
+        "expire_date_out_of_range_count": int(counts_row[6]),
+        "payment_plan_days_le_0_count": int(counts_row[7]),
+        "payment_plan_days_gt_450_count": int(counts_row[8]),
+        "short_plan_lt_28_count": int(counts_row[9]),
+        "actual_amount_paid_eq_0_non_cancel_count": int(counts_row[10]),
+        "discount_tx_count": int(counts_row[11]),
+        "expire_before_tx_non_cancel_count": int(counts_row[12]),
+        "cancel_rows_count": int(counts_row[13]),
+        "cancel_expire_after_tx_count": int(counts_row[14]),
+        "cancel_expire_eq_tx_count": int(counts_row[15]),
+        "cancel_expire_before_tx_count": int(counts_row[16]),
         "cancel_expire_delta_days": {
-            "p05": counts_row[18],
-            "p50": counts_row[19],
-            "p95": counts_row[20],
+            "p05": counts_row[17],
+            "p50": counts_row[18],
+            "p95": counts_row[19],
         },
         "same_day_purchase_and_cancel_pairs": int(same_day_pairs[0]),
     }
@@ -366,18 +367,27 @@ def profile_bronze_dir(
     temp_dir = validate_data_dir(root / "tmp", data_root=data_root)
     temp_dir.mkdir(parents=True, exist_ok=True)
 
-    table_names = list(_CORE_TABLES) + (list(_LOG_TABLES) if include_user_logs else [])
-
     con = duckdb.connect()
     try:
         con.execute("SET preserve_insertion_order = false")
         con.execute(f"SET temp_directory = {_sql_quote_str(temp_dir.as_posix())}")
+        tables = _profile_table_inventory(con, resolved_bronze, list(_CORE_TABLES))
+        user_logs = _profile_user_logs(con, resolved_bronze) if include_user_logs else {}
+        for name, info in user_logs.items():
+            tables[name] = {
+                "row_count": info["row_count"],
+                "distinct_msno": info["distinct_msno"],
+                "file_size_bytes": info["file_size_bytes"],
+                "min_date": info["min_date"],
+                "max_date": info["max_date"],
+                "null_counts": {"date": info["null_date_count"]},
+            }
         return {
-            "tables": _profile_table_inventory(con, resolved_bronze, table_names),
+            "tables": tables,
             "members": _profile_members(con, resolved_bronze),
             "transactions": _profile_transactions(con, resolved_bronze),
             "train": _profile_train(con, resolved_bronze),
-            "user_logs": _profile_user_logs(con, resolved_bronze) if include_user_logs else {},
+            "user_logs": user_logs,
         }
     finally:
         con.close()
@@ -405,6 +415,20 @@ def render_markdown_report(profile: dict[str, Any]) -> str:
             f"{_fmt_bytes_mib(info['file_size_bytes'])} | "
             f"{info['min_date'] or 'n/a'} | {info['max_date'] or 'n/a'} |"
         )
+
+    null_rows = [
+        (name, col, cnt)
+        for name, info in profile.get("tables", {}).items()
+        for col, cnt in info.get("null_counts", {}).items()
+        if cnt > 0
+    ]
+    lines.extend(["", "## Null counts by column", ""])
+    if null_rows:
+        lines.extend(["| Table | Column | Null rows |", "| --- | --- | ---: |"])
+        for name, col, cnt in null_rows:
+            lines.append(f"| {name} | `{col}` | {cnt:,} |")
+    else:
+        lines.append("No null values observed in profiled columns.")
 
     members = profile.get("members", {})
     if members:

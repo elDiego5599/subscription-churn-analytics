@@ -128,7 +128,11 @@ def _build_projection(spec: TableSpec) -> str:
     for col, dtype in spec.columns:
         ident = _sql_quote_ident(col)
         if col in date_set:
-            exprs.append(f"try_strptime(NULLIF(TRIM({ident}), ''), '%Y%m%d')::DATE AS {ident}")
+            exprs.append(
+                f"CASE WHEN LENGTH(TRIM({ident})) = 8 "
+                f"THEN try_strptime(TRIM({ident}), '%Y%m%d')::DATE "
+                f"ELSE NULL END AS {ident}"
+            )
         elif dtype == "VARCHAR":
             exprs.append(f"NULLIF(TRIM({ident}), '') AS {ident}")
         else:

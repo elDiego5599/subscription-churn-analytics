@@ -181,6 +181,7 @@ def test_render_markdown_report_contains_sections_and_no_msno(tmp_path: Path) ->
 
     for heading in (
         "## Table inventory",
+        "## Null counts by column",
         "## Members quality",
         "## Transactions overlap and billing anomalies",
         "## Train label overlap",

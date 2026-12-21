@@ -81,12 +81,19 @@ def _extract_zip_file(zip_path: Path, raw_dir: Path) -> list[Path]:
             if target.exists():
                 continue
             if target.name.endswith(".csv.7z"):
-                csv_target = target.with_name(target.name.removesuffix(".7z"))
-                if csv_target.exists():
+                csv_name = target.name.removesuffix(".7z")
+                if target.with_name(csv_name).exists() or (raw_dir / csv_name).exists():
                     continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(member, "r") as src, target.open("wb") as dst:
-                shutil.copyfileobj(src, dst)
+            tmp_target = target.with_name(f".{target.name}.tmp")
+            try:
+                with zf.open(member, "r") as src, tmp_target.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                tmp_target.replace(target)
+            except Exception:
+                if tmp_target.exists():
+                    tmp_target.unlink()
+                raise
             extracted.append(target)
     return extracted
 
@@ -103,7 +110,7 @@ def extract_archives(
     for zip_path in sorted(resolved.glob("*.zip")):
         extracted.extend(_extract_zip_file(zip_path, resolved))
 
-    seven_zip_archives = sorted(resolved.glob("*.7z"))
+    seven_zip_archives = sorted(resolved.rglob("*.7z"))
     if not seven_zip_archives:
         return extracted
 
@@ -117,7 +124,7 @@ def extract_archives(
             bin_path = seven_zip_bin or find_seven_zip()
             if bin_path is None:
                 raise RuntimeError("Neither 7z nor 7zz found on PATH; install sevenzip.")
-        cmd = [bin_path, "x", "-y", f"-o{resolved}", str(archive)]
+        cmd = [bin_path, "e", "-y", f"-o{resolved}", str(archive)]
         runner(cmd, check=True)
         extracted.append(target_path)
 
@@ -175,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Extracted {len(extracted)} file(s).")
 
     resolved = validate_raw_dir(args.raw_dir)
+    missing: list[str] = []
     for name in EXPECTED_FILES:
         path = resolved / name
         if path.exists():
@@ -182,6 +190,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {name}: {size_mib:.1f} MiB")
         else:
             print(f"  {name}: MISSING")
+            missing.append(name)
+
+    if missing:
+        print(f"FAIL: missing expected file(s): {', '.join(missing)}")
+        return 1
 
     return 0
 

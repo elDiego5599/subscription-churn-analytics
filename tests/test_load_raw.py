@@ -20,6 +20,7 @@ def test_transactions_shuffled_columns_and_invalid_dates(tmp_path: Path) -> None
         "0,0,20170215,1,149,149,30,41,user_b\n"
         "0,20170317,99999999,1,149,149,30,41,user_c\n"
         "1,,20170220,0,0,149,30,41,user_d\n"
+        "0,20170317,2017021,1,149,149,30,41,user_e\n"
     )
 
     con = duckdb.connect()
@@ -28,10 +29,10 @@ def test_transactions_shuffled_columns_and_invalid_dates(tmp_path: Path) -> None
             con, csv_path, parquet_path, "transactions", data_root=data_root
         )
         assert result.table_name == "transactions"
-        assert result.rows_loaded == 4
+        assert result.rows_loaded == 5
         assert result.output_bytes > 0
         assert result.invalid_date_counts == {
-            "transaction_date": 1,
+            "transaction_date": 2,
             "membership_expire_date": 2,
         }
 
@@ -52,6 +53,7 @@ def test_transactions_shuffled_columns_and_invalid_dates(tmp_path: Path) -> None
         assert rows[1][2] is None
         assert rows[2][1] is None
         assert rows[3][2] is None
+        assert rows[4][1] is None
     finally:
         con.close()
 

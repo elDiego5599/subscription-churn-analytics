@@ -139,13 +139,44 @@ def test_extract_archives_invokes_seven_zip_when_csv_missing(tmp_path: Path) -> 
         (
             [
                 "/opt/homebrew/bin/7zz",
-                "x",
+                "e",
                 "-y",
                 f"-o{raw_dir.resolve()}",
                 str(archive.resolve()),
             ],
             True,
         )
+    ]
+
+
+def test_extract_archives_finds_nested_7z_and_extracts_flat(tmp_path: Path) -> None:
+    data_root = tmp_path / "data"
+    raw_dir = data_root / "raw"
+    nested = raw_dir / "data" / "churn_comp_refresh"
+    nested.mkdir(parents=True)
+    archive = nested / "transactions_v2.csv.7z"
+    archive.write_bytes(b"archive")
+    calls: list[list[str]] = []
+
+    def fake_runner(cmd: list[str], **_kwargs: Any) -> None:
+        calls.append(cmd)
+        (raw_dir / "transactions_v2.csv").write_text("msno\n")
+
+    extracted = extract_archives(
+        raw_dir,
+        runner=fake_runner,
+        seven_zip_bin="/opt/homebrew/bin/7zz",
+        data_root=data_root,
+    )
+    assert extracted == [raw_dir.resolve() / "transactions_v2.csv"]
+    assert calls == [
+        [
+            "/opt/homebrew/bin/7zz",
+            "e",
+            "-y",
+            f"-o{raw_dir.resolve()}",
+            str(archive.resolve()),
+        ]
     ]
 
 
