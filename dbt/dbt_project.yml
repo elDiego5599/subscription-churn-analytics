@@ -1,0 +1,93 @@
+name: subscription_churn_analytics
+version: "1.0.0"
+config-version: 2
+
+profile: subscription_churn_analytics
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+vars:
+  use_fixtures: false
+  gross_margin_rate: 0.30
+
+models:
+  subscription_churn_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+
+seeds:
+  subscription_churn_analytics:
+    fixtures:
+      +schema: fixtures
+      fixture_members_v3:
+        +column_types:
+          msno: varchar
+          city: integer
+          bd: integer
+          gender: varchar
+          registered_via: integer
+          registration_init_time: date
+      fixture_transactions:
+        +column_types:
+          msno: varchar
+          payment_method_id: integer
+          payment_plan_days: integer
+          plan_list_price: integer
+          actual_amount_paid: integer
+          is_auto_renew: integer
+          transaction_date: date
+          membership_expire_date: date
+          is_cancel: integer
+      fixture_transactions_v2:
+        +column_types:
+          msno: varchar
+          payment_method_id: integer
+          payment_plan_days: integer
+          plan_list_price: integer
+          actual_amount_paid: integer
+          is_auto_renew: integer
+          transaction_date: date
+          membership_expire_date: date
+          is_cancel: integer
+      fixture_train:
+        +column_types:
+          msno: varchar
+          is_churn: integer
+      fixture_train_v2:
+        +column_types:
+          msno: varchar
+          is_churn: integer
+      fixture_user_logs:
+        +column_types:
+          msno: varchar
+          date: date
+          num_25: bigint
+          num_50: bigint
+          num_75: bigint
+          num_985: bigint
+          num_100: bigint
+          num_unq: bigint
+          total_secs: double
+      fixture_user_logs_v2:
+        +column_types:
+          msno: varchar
+          date: date
+          num_25: bigint
+          num_50: bigint
+          num_75: bigint
+          num_985: bigint
+          num_100: bigint
+          num_unq: bigint
+          total_secs: double

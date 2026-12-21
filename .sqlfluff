@@ -1,0 +1,24 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+max_line_length = 100
+exclude_rules = LT05,AM04,RF02
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:templater:jinja:macros]
+ref_macro = {% macro ref(name) %}{{ name }}{% endmacro %}
+source_macro = {% macro source(src, name) %}{{ src }}_{{ name }}{% endmacro %}
+config_macro = {% macro config() %}{% endmacro %}
+var_macro = {% macro var(name, default=None) %}{{ default }}{% endmacro %}
+bronze_or_fixture_macro = {% macro bronze_or_fixture(table_name) %}{{ table_name }}{% endmacro %}
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
