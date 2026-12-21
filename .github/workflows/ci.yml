@@ -34,4 +34,5 @@ jobs:
         run: uv run sqlfluff lint --disable-progress-bar dbt/models dbt/tests dbt/analyses
 
       - name: Build and test dbt models on fixtures
-        run: uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --vars '{"use_fixtures": true}'
+        run: |
+          uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --vars '{"use_fixtures": true}'
