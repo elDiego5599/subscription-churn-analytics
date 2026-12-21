@@ -62,7 +62,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ["churned", "retained_renewed", "right_censored"]
+                values: ["churned", "right_censored"]
       - name: churn_cause
         tests:
           - accepted_values:

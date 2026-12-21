@@ -32,7 +32,7 @@ monthly as (
     select
         msno,
         date_trunc('month', log_date)::date as log_month,
-        count(*)::integer as active_days,
+        count(distinct log_date)::integer as active_days,
         sum(coalesce(num_25, 0))::bigint as total_num_25,
         sum(coalesce(num_50, 0))::bigint as total_num_50,
         sum(coalesce(num_75, 0))::bigint as total_num_75,

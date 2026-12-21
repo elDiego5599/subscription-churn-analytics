@@ -11,7 +11,7 @@ with grouped as (
         transaction_date,
         membership_expire_date,
         is_cancel,
-        row_hash,
+        min(row_hash) as row_hash,
         min(source_version) as source_version,
         (count(*) - 1)::bigint as duplicate_row_count
     from {{ ref('stg_transactions') }}
@@ -24,8 +24,7 @@ with grouped as (
         is_auto_renew,
         transaction_date,
         membership_expire_date,
-        is_cancel,
-        row_hash
+        is_cancel
 )
 
 select
@@ -46,6 +45,8 @@ select
             msno is null
             or transaction_date is null
             or membership_expire_date is null
+            or is_cancel is null
+            or (is_cancel = 0 and payment_plan_days is null)
             then 'missing_msno_or_date'
         when
             transaction_date < date '2015-01-01'
