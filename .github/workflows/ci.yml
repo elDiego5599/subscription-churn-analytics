@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Check Python lint
+        run: uv run ruff check scripts tests
+
+      - name: Check Python format
+        run: uv run ruff format --check scripts tests
+
+      - name: Run Python unit tests
+        run: uv run pytest -v
+
+      - name: Lint dbt SQL
+        run: uv run sqlfluff lint --disable-progress-bar dbt/models dbt/tests dbt/analyses
+
+      - name: Build and test dbt models on fixtures
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --vars '{"use_fixtures": true}'
