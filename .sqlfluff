@@ -10,7 +10,7 @@ apply_dbt_builtins = True
 [sqlfluff:templater:jinja:macros]
 ref_macro = {% macro ref(name) %}{{ name }}{% endmacro %}
 source_macro = {% macro source(src, name) %}{{ src }}_{{ name }}{% endmacro %}
-config_macro = {% macro config() %}{% endmacro %}
+config_macro = {% macro config(materialized=None, schema=None) %}{% endmacro %}
 var_macro = {% macro var(name, default=None) %}{{ default }}{% endmacro %}
 bronze_or_fixture_macro = {% macro bronze_or_fixture(table_name) %}{{ table_name }}{% endmacro %}
 
