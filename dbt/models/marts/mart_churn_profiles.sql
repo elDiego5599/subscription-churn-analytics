@@ -6,73 +6,154 @@ with obs_cutoff as (
     from {{ ref('fct_member_month') }}
 ),
 
-prev2_usage as (
+windowed_mm as (
     select
         msno,
         month_start,
-        total_hours
+        is_provisional_month,
+        prev_tracked_mrr_ntd,
+        mrr_movement_type,
+        churned_mrr_ntd,
+        churn_cause,
+        active_days,
+        total_hours,
+        registered_via,
+        city,
+        age_band,
+        first_free_tx_month,
+        first_discount_tx_month,
+        lag(month_start, 1) over (partition by msno order by month_start) as lag_m1,
+        lag(month_start, 2) over (partition by msno order by month_start) as lag_m2,
+        lag(eom_is_auto_renew, 1) over (
+            partition by msno order by month_start
+        ) as lag_auto_renew_1,
+        lag(eom_payment_method_id, 1) over (
+            partition by msno order by month_start
+        ) as lag_payment_method_1,
+        lag(eom_plan_bucket, 1) over (
+            partition by msno order by month_start
+        ) as lag_plan_bucket_1,
+        lag(total_hours, 1) over (partition by msno order by month_start) as lag_hours_1,
+        lag(total_hours, 2) over (partition by msno order by month_start) as lag_hours_2
     from {{ ref('fct_member_month') }}
 ),
 
 member_months_enriched as (
     select
-        curr.msno,
-        curr.month_start,
-        curr.prev_tracked_mrr_ntd,
-        curr.mrr_movement_type,
-        curr.churned_mrr_ntd,
-        curr.churn_cause,
-        curr.active_days,
-        curr.total_hours,
-        coalesce(curr.registered_via, -1) as registered_via,
-        coalesce(curr.city, -1) as city,
-        coalesce(curr.age_band, 'unknown') as age_band,
+        msno,
+        month_start,
+        mrr_movement_type,
+        churned_mrr_ntd,
+        churn_cause,
+        active_days,
+        total_hours,
+        coalesce(registered_via, -1) as registered_via,
+        coalesce(city, -1) as city,
+        coalesce(age_band, 'unknown') as age_band,
         case
-            when prev.eom_is_auto_renew = 1 then 'auto_renew'
-            when prev.eom_is_auto_renew = 0 then 'manual'
+            when lag_m1 = (month_start - interval 1 month)::date and lag_auto_renew_1 = 1
+                then 'auto_renew'
+            when lag_m1 = (month_start - interval 1 month)::date and lag_auto_renew_1 = 0
+                then 'manual'
             else 'unknown'
         end as auto_renew_val,
-        coalesce(prev.eom_payment_method_id::varchar, 'unknown') as payment_method_val,
-        coalesce(prev.eom_plan_bucket, 'unknown') as plan_bucket_val,
+        case
+            when lag_m1 = (month_start - interval 1 month)::date
+                then coalesce(lag_payment_method_1::varchar, 'unknown')
+            else 'unknown'
+        end as payment_method_val,
+        case
+            when lag_m1 = (month_start - interval 1 month)::date
+                then coalesce(lag_plan_bucket_1, 'unknown')
+            else 'unknown'
+        end as plan_bucket_val,
         case
             when
-                curr.first_free_tx_month is not null
-                and curr.first_free_tx_month <= prev.month_start
-                and curr.first_discount_tx_month is not null
-                and curr.first_discount_tx_month <= prev.month_start
+                first_free_tx_month is not null
+                and first_free_tx_month <= (month_start - interval 1 month)::date
+                and first_discount_tx_month is not null
+                and first_discount_tx_month <= (month_start - interval 1 month)::date
                 then 'free_and_discount_user'
             when
-                curr.first_free_tx_month is not null
-                and curr.first_free_tx_month <= prev.month_start
+                first_free_tx_month is not null
+                and first_free_tx_month <= (month_start - interval 1 month)::date
                 then 'free_trial_user'
             when
-                curr.first_discount_tx_month is not null
-                and curr.first_discount_tx_month <= prev.month_start
+                first_discount_tx_month is not null
+                and first_discount_tx_month <= (month_start - interval 1 month)::date
                 then 'discount_user'
             else 'full_price_only'
         end as pricing_tier_val,
         case
-            when prev2.msno is null or prev2.total_hours <= 0 then 'no_prior_usage'
-            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours <= -0.50
+            when
+                coalesce(
+                    case
+                        when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                        when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                    end,
+                    0.0
+                ) <= 0
+                then 'no_prior_usage'
+            when
+                (
+                    coalesce(
+                        case
+                            when lag_m1 = (month_start - interval 1 month)::date then lag_hours_1
+                        end,
+                        0.0
+                    )
+                    - case
+                        when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                        when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                    end
+                )
+                / case
+                    when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                    when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                end <= -0.50
                 then 'drop_gt_50pct'
-            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours <= -0.20
+            when
+                (
+                    coalesce(
+                        case
+                            when lag_m1 = (month_start - interval 1 month)::date then lag_hours_1
+                        end,
+                        0.0
+                    )
+                    - case
+                        when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                        when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                    end
+                )
+                / case
+                    when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                    when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                end <= -0.20
                 then 'drop_20_to_50pct'
-            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours >= 0.20
+            when
+                (
+                    coalesce(
+                        case
+                            when lag_m1 = (month_start - interval 1 month)::date then lag_hours_1
+                        end,
+                        0.0
+                    )
+                    - case
+                        when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                        when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                    end
+                )
+                / case
+                    when lag_m1 = (month_start - interval 2 month)::date then lag_hours_1
+                    when lag_m2 = (month_start - interval 2 month)::date then lag_hours_2
+                end >= 0.20
                 then 'increase_gt_20pct'
             else 'stable'
         end as usage_trend_val
-    from {{ ref('fct_member_month') }} as curr
-    left join {{ ref('fct_member_month') }} as prev
-        on
-            curr.msno = prev.msno
-            and (curr.month_start - interval 1 month)::date = prev.month_start
-    left join prev2_usage as prev2
-        on
-            curr.msno = prev2.msno
-            and (curr.month_start - interval 2 month)::date = prev2.month_start
+    from windowed_mm
     where
-        not curr.is_provisional_month
-        and curr.prev_tracked_mrr_ntd > 0
+        not is_provisional_month
+        and prev_tracked_mrr_ntd > 0
 ),
 
 trial_conversion as (
