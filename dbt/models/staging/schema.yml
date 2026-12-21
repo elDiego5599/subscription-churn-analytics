@@ -87,7 +87,9 @@ models:
                 values: ["train_feb_2017", "train_v2_mar_2017"]
 
   - name: stg_user_logs
-    description: Monthly listening usage summary per member across user_logs and user_logs_v2.
+    description: >-
+      Monthly listening usage summary per member across user_logs and user_logs_v2.
+      Daily durations outside [0, 86400] seconds are excluded from total_secs_valid.
     columns:
       - name: msno
         tests:
@@ -96,5 +98,8 @@ models:
         tests:
           - not_null
       - name: active_days
+        tests:
+          - not_null
+      - name: outlier_secs_days
         tests:
           - not_null

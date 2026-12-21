@@ -60,8 +60,14 @@
                 sum(coalesce(num_985, 0))::bigint as total_num_985,
                 sum(coalesce(num_100, 0))::bigint as total_num_100,
                 sum(coalesce(num_unq, 0))::bigint as total_num_unq,
-                sum(case when total_secs >= 0 then total_secs else 0.0 end) as total_secs_valid,
-                count(*) filter (where total_secs < 0)::integer as negative_secs_days
+                sum(
+                    case
+                        when total_secs >= 0 and total_secs <= 86400 then total_secs
+                        else 0.0
+                    end
+                ) as total_secs_valid,
+                count(*) filter (where total_secs < 0)::integer as negative_secs_days,
+                count(*) filter (where total_secs > 86400)::integer as outlier_secs_days
             from unioned
             group by msno, date_trunc('month', log_date)::date
         )
@@ -77,6 +83,7 @@
             total_num_unq,
             total_secs_valid,
             negative_secs_days,
+            outlier_secs_days,
             total_secs_valid / 3600.0 as total_hours,
             case
                 when

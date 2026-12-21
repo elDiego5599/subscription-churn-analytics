@@ -16,6 +16,7 @@ select
     0::bigint as total_num_unq,
     0.0::double as total_secs_valid,
     0::integer as negative_secs_days,
+    0::integer as outlier_secs_days,
     0.0::double as total_hours,
     0.0::double as completion_rate
 from {{ bronze_or_fixture('user_logs') }}
