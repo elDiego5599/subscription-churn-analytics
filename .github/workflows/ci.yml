@@ -36,3 +36,7 @@ jobs:
       - name: Build and test dbt models on fixtures
         run: |
           uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --vars '{"use_fixtures": true}'
+
+      - name: Generate dbt docs on fixtures
+        run: |
+          uv run dbt docs generate --project-dir dbt --profiles-dir dbt --target ci --vars '{"use_fixtures": true}'
