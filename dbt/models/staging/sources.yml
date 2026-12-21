@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Local typed ZSTD Parquet files loaded from raw KKBox CSVs.
+    meta:
+      external_location: "{{ env_var('KKBOX_BRONZE_DIR', 'data/bronze') }}/{name}.parquet"
+    tables:
+      - name: members_v3
+      - name: transactions
+      - name: transactions_v2
+      - name: train
+      - name: train_v2
+      - name: user_logs
+      - name: user_logs_v2

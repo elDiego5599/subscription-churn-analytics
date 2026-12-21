@@ -1,0 +1,87 @@
+version: 2
+
+unit_tests:
+  - name: test_int_transactions_clean_flags_and_ordering
+    model: int_transactions_clean
+    given:
+      - input: ref('stg_transactions_dedup')
+        format: csv
+        rows: |
+          msno,payment_method_id,payment_plan_days,plan_list_price,actual_amount_paid,is_auto_renew,transaction_date,membership_expire_date,is_cancel,source_version,row_hash,duplicate_row_count,rejection_reason
+          u1,41,30,149,149,0,2017-01-10,2017-01-25,1,v1,h_cancel,0,
+          u1,41,30,149,149,1,2017-01-10,2017-02-09,0,v1,h_buy,0,
+          u2,41,0,149,149,1,2017-01-01,2017-01-31,0,v1,h_imputed,0,
+          u2,41,30,149,0,0,2017-01-31,2017-03-02,0,v1,h_free,0,
+          u2,41,30,149,99,1,2017-03-02,2017-04-01,0,v2,h_disc,0,
+          u3,41,30,149,149,1,2017-01-10,2017-01-05,0,v1,h_rej,0,expire_before_tx_non_cancel
+    expect:
+      format: csv
+      rows: |
+        msno,row_hash,tx_seq,effective_plan_days,is_duration_imputed,is_free_tx,is_discount_tx,mrr_ntd
+        u1,h_buy,1,30,false,false,false,149.0
+        u1,h_cancel,2,30,false,false,false,0.0
+        u2,h_imputed,1,30,true,false,false,0.0
+        u2,h_free,2,30,false,true,false,0.0
+        u2,h_disc,3,30,false,false,true,99.0
+
+  - name: test_int_membership_spells_stitching_and_truncation
+    model: int_membership_spells
+    given:
+      - input: ref('int_transactions_clean')
+        format: csv
+        rows: |
+          msno,payment_method_id,payment_plan_days,effective_plan_days,plan_list_price,actual_amount_paid,is_auto_renew,transaction_date,membership_expire_date,is_cancel,is_duration_imputed,is_free_tx,is_discount_tx,mrr_ntd,row_hash,tx_seq
+          m_nested,41,90,90,447,447,1,2016-11-01,2017-01-30,0,false,false,false,149.0,n1,1
+          m_nested,41,7,7,49,49,0,2016-11-15,2016-11-22,0,false,false,false,0.0,n2,2
+          m_nested,41,30,30,149,149,1,2017-02-14,2017-03-16,0,false,false,false,149.0,n3,3
+          m_split,38,30,30,149,149,0,2016-12-01,2016-12-31,0,false,false,false,149.0,s1,1
+          m_split,38,30,30,149,149,1,2017-02-14,2017-03-16,0,false,false,false,149.0,s2,2
+          m_trunc,41,30,30,149,149,1,2017-01-10,2017-02-09,0,false,false,false,149.0,t1,1
+          m_trunc,41,30,30,149,149,0,2017-01-10,2017-01-25,1,false,false,false,0.0,t2,2
+          m_end,41,30,30,149,149,1,2017-01-16,2017-02-15,0,false,false,false,149.0,e1,1
+          m_end,41,30,30,149,149,0,2017-02-10,2017-02-15,1,false,false,false,0.0,e2,2
+          m_nest_c,41,90,90,447,447,1,2016-11-01,2017-01-30,0,false,false,false,149.0,nc1,1
+          m_nest_c,41,7,7,49,49,0,2016-11-15,2016-11-22,0,false,false,false,0.0,nc2,2
+          m_nest_c,41,90,90,447,447,0,2016-12-01,2017-01-15,1,false,false,false,0.0,nc3,3
+          m_late_c,41,30,30,149,149,1,2016-11-01,2016-12-01,0,false,false,false,149.0,lc1,1
+          m_late_c,41,30,30,149,149,0,2017-02-01,2017-02-01,1,false,false,false,0.0,lc2,2
+    expect:
+      format: csv
+      rows: |
+        msno,spell_number,spell_start_date,spell_end_date,grace_gap_days,terminal_has_cancel,terminal_is_auto_renew
+        m_nested,1,2016-11-01,2017-03-16,15,false,1
+        m_split,1,2016-12-01,2016-12-31,0,false,0
+        m_split,2,2017-02-14,2017-03-16,0,false,1
+        m_trunc,1,2017-01-10,2017-01-25,0,true,1
+        m_end,1,2017-01-16,2017-02-15,0,true,1
+        m_nest_c,1,2016-11-01,2017-01-15,0,true,1
+        m_late_c,1,2016-11-01,2016-12-01,0,false,1
+
+  - name: test_int_churn_events_taxonomy_and_censoring
+    model: int_churn_events
+    given:
+      - input: ref('int_transactions_clean')
+        format: csv
+        rows: |
+          transaction_date
+          2017-03-31
+      - input: ref('int_membership_spells')
+        format: csv
+        rows: |
+          spell_id,msno,spell_number,spell_start_date,spell_end_date,grace_gap_days,spell_tx_count,paid_tx_count,has_free_tx,has_discount_tx,terminal_payment_method_id,modal_payment_method_id,terminal_plan_days,terminal_is_auto_renew,terminal_has_cancel,terminal_mrr_ntd
+          s_cancel,m1,1,2017-01-16,2017-02-15,0,1,1,false,false,41,41,30,1,true,149.0
+          s_manual,m2,1,2017-01-11,2017-02-10,0,1,1,false,false,38,38,30,0,false,149.0
+          s_lapse,m3,1,2017-01-06,2017-02-05,0,1,1,false,false,41,41,30,1,false,149.0
+          s_cens,m4,1,2017-02-21,2017-03-23,0,1,1,false,false,41,41,30,1,false,149.0
+          s_react1,m5,1,2016-12-01,2016-12-31,0,1,1,false,false,38,38,30,0,false,149.0
+          s_react2,m5,2,2017-02-14,2017-03-16,0,1,1,false,false,38,38,30,1,false,149.0
+    expect:
+      format: csv
+      rows: |
+        spell_id,msno,churn_status,is_right_censored,churn_cause,churn_group,is_reactivated_later,days_to_reactivation
+        s_cancel,m1,churned,false,explicit_cancel,voluntary_or_manual,false,
+        s_manual,m2,churned,false,manual_non_renewal,voluntary_or_manual,false,
+        s_lapse,m3,churned,false,auto_renew_lapse,passive,false,
+        s_cens,m4,right_censored,true,,,false,
+        s_react1,m5,churned,false,manual_non_renewal,voluntary_or_manual,true,45
+        s_react2,m5,right_censored,true,,,false,

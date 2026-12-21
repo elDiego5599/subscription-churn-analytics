@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: stg_members
+    description: Cleaned member demographic attributes with invalid ages mapped to unknown.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+          - unique
+      - name: age_band
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["13-24", "25-34", "35-44", "45+", "unknown"]
+      - name: gender_clean
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["male", "female", "unknown"]
+
+  - name: stg_transactions
+    description: Raw union of transactions and transactions_v2 with deterministic row hash.
+    columns:
+      - name: row_hash
+        tests:
+          - not_null
+      - name: source_version
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["v1", "v2"]
+
+  - name: stg_transactions_dedup
+    description: Exact full-row deduplicated transactions with duplicate count and quarantine flags.
+    columns:
+      - name: row_hash
+        tests:
+          - not_null
+          - unique
+      - name: duplicate_row_count
+        tests:
+          - not_null
+      - name: rejection_reason
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - missing_msno_or_date
+                  - tx_date_out_of_range
+                  - expire_date_out_of_range
+                  - expire_before_tx_non_cancel
+                  - plan_days_gt_450_non_cancel
+                  - unrecoverable_plan_days_le_0
+
+  - name: stg_transactions_rejected
+    description: Quarantined transaction rows kept for reconciliation and audit.
+    columns:
+      - name: row_hash
+        tests:
+          - not_null
+          - unique
+      - name: rejection_reason
+        tests:
+          - not_null
+
+  - name: stg_churn_labels
+    description: Union of Kaggle train (February 2017) and train_v2 (March 2017) churn labels.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+      - name: is_churn
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: label_split
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["train_feb_2017", "train_v2_mar_2017"]
+
+  - name: stg_user_logs
+    description: >-
+      Monthly listening usage summary per member across user_logs and user_logs_v2.
+      Daily durations outside [0, 86400] seconds are excluded from total_secs_valid.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+      - name: log_month
+        tests:
+          - not_null
+      - name: active_days
+        tests:
+          - not_null
+      - name: outlier_secs_days
+        tests:
+          - not_null

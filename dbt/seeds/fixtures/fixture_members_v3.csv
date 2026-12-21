@@ -1,0 +1,11 @@
+msno,city,bd,gender,registered_via,registration_init_time
+member_001,1,28,female,7,2014-05-10
+member_002,5,0,,7,2015-03-15
+member_003,13,120,male,9,2016-01-20
+member_004,4,-5,female,3,2015-11-01
+member_005,1,35,male,4,2016-02-01
+member_006,6,40,female,9,2015-07-01
+member_007,1,22,male,7,2016-06-01
+member_008,13,31,,4,2016-08-01
+member_009,1,29,female,3,2016-09-01
+member_010,5,19,male,7,2016-10-01
