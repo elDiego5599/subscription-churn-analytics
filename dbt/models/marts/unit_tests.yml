@@ -16,6 +16,8 @@ unit_tests:
           m_churn,38,30,30,149,149,0,2017-01-15,2017-02-14,0,false,false,false,149.0,c1,1
           m_react,41,30,30,149,149,0,2016-11-15,2016-12-15,0,false,false,false,149.0,r1,1
           m_react,41,30,30,149,149,1,2017-02-10,2017-03-12,0,false,false,false,149.0,r2,2
+          m_free_after_paid,41,30,30,149,149,0,2016-11-01,2016-12-01,0,false,false,false,149.0,fp1,1
+          m_free_after_paid,41,30,30,149,0,0,2017-02-01,2017-03-03,0,false,true,false,0.0,fp2,2
       - input: ref('int_membership_spells')
         format: csv
         rows: |
@@ -26,6 +28,8 @@ unit_tests:
           s_churn,m_churn,1,2017-01-15,2017-02-14,0,1,1,false,false,38,38,30,0,false,149.0
           s_react1,m_react,1,2016-11-15,2016-12-15,0,1,1,false,false,41,41,30,0,false,149.0
           s_react2,m_react,2,2017-02-10,2017-03-12,0,1,1,false,false,41,41,30,1,false,149.0
+          s_fp1,m_free_after_paid,1,2016-11-01,2016-12-01,0,1,1,false,false,41,41,30,0,false,149.0
+          s_fp2,m_free_after_paid,2,2017-02-01,2017-03-03,0,1,0,true,false,41,41,30,0,false,0.0
       - input: ref('int_churn_events')
         format: csv
         rows: |
@@ -36,23 +40,29 @@ unit_tests:
           s_churn,m_churn,1,2017-01-15,2017-02-14,churned,false,2017-02-14,manual_non_renewal,voluntary_or_manual
           s_react1,m_react,1,2016-11-15,2016-12-15,churned,false,2016-12-15,manual_non_renewal,voluntary_or_manual
           s_react2,m_react,2,2017-02-10,2017-03-12,right_censored,true,,,
+          s_fp1,m_free_after_paid,1,2016-11-01,2016-12-01,churned,false,2016-12-01,manual_non_renewal,voluntary_or_manual
+          s_fp2,m_free_after_paid,2,2017-02-01,2017-03-03,right_censored,true,,,
     expect:
       format: csv
       rows: |
-        msno,month_start,is_covered_eom,is_in_grace_eom,active_paid_mrr_ntd,active_in_grace_mrr_ntd,short_plan_revenue_ntd,mrr_movement_type,new_mrr_ntd,reactivation_mrr_ntd,expansion_mrr_ntd,churned_mrr_ntd,churn_cause
-        m_std,2017-01-01,true,false,149.0,0.0,0.0,new,149.0,0.0,0.0,0.0,
-        m_std,2017-02-01,true,false,149.0,0.0,0.0,retained,0.0,0.0,0.0,0.0,
-        m_std,2017-03-01,false,true,0.0,149.0,0.0,retained,0.0,0.0,0.0,0.0,
-        m_short,2017-02-01,false,false,0.0,0.0,49.0,none,0.0,0.0,0.0,0.0,manual_non_renewal
-        m_grace,2017-01-01,true,false,149.0,0.0,0.0,new,149.0,0.0,0.0,0.0,
-        m_grace,2017-02-01,false,true,0.0,149.0,0.0,retained,0.0,0.0,0.0,0.0,
-        m_grace,2017-03-01,true,false,199.0,0.0,0.0,expansion,0.0,0.0,50.0,0.0,
-        m_churn,2017-01-01,true,false,149.0,0.0,0.0,new,149.0,0.0,0.0,0.0,
-        m_churn,2017-02-01,false,false,0.0,0.0,0.0,churn,0.0,0.0,0.0,149.0,manual_non_renewal
-        m_react,2016-11-01,true,false,149.0,0.0,0.0,new,149.0,0.0,0.0,0.0,
-        m_react,2016-12-01,false,false,0.0,0.0,0.0,churn,0.0,0.0,0.0,149.0,manual_non_renewal
-        m_react,2017-02-01,true,false,149.0,0.0,0.0,reactivation,0.0,149.0,0.0,0.0,
-        m_react,2017-03-01,false,true,0.0,149.0,0.0,retained,0.0,0.0,0.0,0.0,
+        msno,month_start,is_covered_eom,is_in_grace_eom,active_paid_mrr_ntd,active_in_grace_mrr_ntd,recognized_revenue_ntd,short_plan_revenue_ntd,mrr_movement_type,new_mrr_ntd,reactivation_mrr_ntd,expansion_mrr_ntd,churned_mrr_ntd,churn_cause
+        m_std,2017-01-01,true,false,149.0,0.0,79.4667,0.0,new,149.0,0.0,0.0,0.0,
+        m_std,2017-02-01,true,false,149.0,0.0,139.0667,0.0,retained,0.0,0.0,0.0,0.0,
+        m_std,2017-03-01,false,true,0.0,149.0,79.4667,0.0,retained,0.0,0.0,0.0,0.0,
+        m_short,2017-02-01,false,false,0.0,0.0,49.0,49.0,none,0.0,0.0,0.0,0.0,manual_non_renewal
+        m_grace,2017-01-01,true,false,149.0,0.0,84.4333,0.0,new,149.0,0.0,0.0,0.0,
+        m_grace,2017-02-01,false,true,0.0,149.0,64.5667,0.0,retained,0.0,0.0,0.0,0.0,
+        m_grace,2017-03-01,true,false,199.0,0.0,179.1,0.0,expansion,0.0,0.0,50.0,0.0,
+        m_churn,2017-01-01,true,false,149.0,0.0,84.4333,0.0,new,149.0,0.0,0.0,0.0,
+        m_churn,2017-02-01,false,false,0.0,0.0,64.5667,0.0,churn,0.0,0.0,0.0,149.0,manual_non_renewal
+        m_react,2016-11-01,true,false,149.0,0.0,79.4667,0.0,new,149.0,0.0,0.0,0.0,
+        m_react,2016-12-01,false,false,0.0,0.0,69.5333,0.0,churn,0.0,0.0,0.0,149.0,manual_non_renewal
+        m_react,2017-02-01,true,false,149.0,0.0,94.3667,0.0,reactivation,0.0,149.0,0.0,0.0,
+        m_react,2017-03-01,false,true,0.0,149.0,54.6333,0.0,retained,0.0,0.0,0.0,0.0,
+        m_free_after_paid,2016-11-01,true,false,149.0,0.0,149.0,0.0,new,149.0,0.0,0.0,0.0,
+        m_free_after_paid,2016-12-01,false,false,0.0,0.0,0.0,0.0,churn,0.0,0.0,0.0,149.0,manual_non_renewal
+        m_free_after_paid,2017-02-01,true,false,0.0,0.0,0.0,0.0,none,0.0,0.0,0.0,0.0,
+        m_free_after_paid,2017-03-01,false,true,0.0,0.0,0.0,0.0,none,0.0,0.0,0.0,0.0,
 
   - name: test_mart_cohort_retention_month0_and_censoring
     model: mart_cohort_retention
@@ -112,19 +122,19 @@ unit_tests:
       - input: ref('fct_member_month')
         format: csv
         rows: |
-          msno,month_start,is_provisional_month,is_active_eom,active_paid_mrr_ntd,prev_tracked_mrr_ntd,recognized_revenue_ntd,churned_mrr_ntd
-          u1,2016-01-01,false,true,149.0,0.0,100.0,0.0
-          u1,2016-02-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-03-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-04-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-05-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-06-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-07-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-08-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-09-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-10-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-11-01,false,true,149.0,149.0,100.0,0.0
-          u1,2016-12-01,false,true,149.0,149.0,100.0,0.0
+          msno,month_start,is_provisional_month,is_active_eom,active_paid_mrr_ntd,prev_tracked_mrr_ntd,recognized_revenue_ntd,mrr_movement_type,churned_mrr_ntd
+          u1,2016-01-01,false,true,149.0,0.0,100.0,new,0.0
+          u1,2016-02-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-03-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-04-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-05-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-06-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-07-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-08-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-09-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-10-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-11-01,false,true,149.0,149.0,100.0,retained,0.0
+          u1,2016-12-01,false,true,149.0,149.0,100.0,retained,0.0
       - input: ref('dim_channel')
         format: csv
         rows: |
@@ -138,6 +148,48 @@ unit_tests:
     expect:
       format: csv
       rows: |
-        registered_via,auto_renew_segment,cac_scenario_label,is_assumption,is_margin_assumption,is_formula_ceiling,eligible_members_12m,empirical_ltv_12m_gm25_ntd,empirical_ltv_12m_ntd,empirical_ltv_12m_gm35_ntd,max_cac_3x_12m_ntd,ltv_to_cac_12m
-        7,all,300_ntd,true,true,true,1,300.0,360.0,420.0,120.0,1.2
-        7,auto_renew,300_ntd,true,true,true,1,300.0,360.0,420.0,120.0,1.2
+        registered_via,auto_renew_segment,cac_scenario_label,is_assumption,is_margin_assumption,is_formula_ceiling,eligible_members_3m,eligible_members_6m,eligible_members_12m,eligible_members_24m,empirical_ltv_24m_ntd,empirical_ltv_12m_gm25_ntd,empirical_ltv_12m_gm30_ntd,empirical_ltv_12m_ntd,empirical_ltv_12m_gm35_ntd,max_cac_3x_12m_ntd,ltv_to_cac_12m,payback_months
+        7,all,300_ntd,true,true,true,1,1,1,0,,300.0,360.0,360.0,420.0,120.0,1.2,10.0
+        7,auto_renew,300_ntd,true,true,true,1,1,1,0,,300.0,360.0,360.0,420.0,120.0,1.2,10.0
+
+  - name: test_mart_churn_profiles_usage_trend_and_trial_conversion
+    model: mart_churn_profiles
+    given:
+      - input: ref('fct_member_month')
+        format: csv
+        rows: |
+          msno,month_start,is_provisional_month,prev_tracked_mrr_ntd,mrr_movement_type,churned_mrr_ntd,churn_cause,active_days,total_hours,registered_via,city,age_band,eom_is_auto_renew,eom_payment_method_id,eom_plan_bucket,first_free_tx_month,first_discount_tx_month
+          u_drop_churn,2016-10-01,false,0.0,new,0.0,,10,10.0,7,1,unknown,1,41,monthly,2016-11-01,2016-12-01
+          u_drop_churn,2016-11-01,false,149.0,retained,0.0,,3,2.0,7,1,unknown,1,41,monthly,2016-11-01,2016-12-01
+          u_drop_churn,2016-12-01,false,149.0,churn,149.0,explicit_cancel,0,0.0,7,1,unknown,1,41,monthly,2016-11-01,2016-12-01
+          u_drop_retain,2016-10-01,false,0.0,new,0.0,,15,20.0,7,1,unknown,0,38,monthly,,
+          u_drop_retain,2016-11-01,false,149.0,retained,0.0,,5,5.0,7,1,unknown,0,38,monthly,,
+          u_drop_retain,2016-12-01,false,149.0,retained,0.0,,6,6.0,7,1,unknown,0,38,monthly,,
+          u_stable_retain,2016-10-01,false,0.0,new,0.0,,10,10.0,7,1,unknown,1,41,monthly,2017-01-01,
+          u_stable_retain,2016-11-01,false,149.0,retained,0.0,,10,10.0,7,1,unknown,1,41,monthly,2017-01-01,
+          u_stable_retain,2016-12-01,false,149.0,retained,0.0,,10,10.0,7,1,unknown,1,41,monthly,2017-01-01,
+      - input: ref('dim_member')
+        format: csv
+        rows: |
+          msno,first_tx_month,first_free_tx_month,cohort_month
+          t_conv,2016-10-01,2016-10-01,2016-11-01
+          t_noconv,2016-11-01,2016-11-01,
+          t_paid_first,2016-09-01,2016-11-01,2016-09-01
+          t_future,2017-01-01,2017-01-01,2017-01-01
+    expect:
+      format: csv
+      rows: |
+        profile_dimension,profile_value,member_months_at_risk,distinct_members,churned_spells,monthly_churn_rate,explicit_cancel_share,other_churn_share,trial_to_paid_conversion_rate
+        age_band,unknown,6,3,1,0.1667,1.0,0.0,
+        auto_renew,auto_renew,4,2,1,0.25,1.0,0.0,
+        auto_renew,manual,2,1,0,0.0,,,
+        channel,channel_7,6,3,1,0.1667,1.0,0.0,
+        city,city_1,6,3,1,0.1667,1.0,0.0,
+        payment_method,41,4,2,1,0.25,1.0,0.0,
+        payment_method,38,2,1,0,0.0,,,
+        plan_bucket,monthly,6,3,1,0.1667,1.0,0.0,
+        pre_churn_usage_trend,no_prior_usage,3,3,0,0.0,,,
+        pre_churn_usage_trend,drop_gt_50pct,2,2,1,0.5,1.0,0.0,
+        pre_churn_usage_trend,stable,1,1,0,0.0,,,
+        pricing_tier,full_price_only,5,3,0,0.0,,,
+        pricing_tier,free_trial_user,1,1,1,1.0,1.0,0.0,0.5

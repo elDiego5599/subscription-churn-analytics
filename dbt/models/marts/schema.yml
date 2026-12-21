@@ -178,7 +178,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ["all", "auto_renew", "manual"]
+                values: ["all", "auto_renew", "manual", "unknown"]
       - name: cac_scenario_label
         tests:
           - not_null
@@ -196,7 +196,10 @@ models:
           - not_null
 
   - name: mart_churn_profiles
-    description: Aggregated churn rates and usage comparisons across eight subscriber dimensions.
+    description: >-
+      Aggregated churn rates and usage comparisons across eight subscriber dimensions,
+      using point-in-time pricing tiers, unbiased trial-first conversion on free_trial_user,
+      and leading-indicator t-1 vs t-2 usage trends across all paid at-risk member-months.
     columns:
       - name: profile_dimension
         tests:

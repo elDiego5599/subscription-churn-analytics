@@ -5,6 +5,9 @@ with tx_summary as (
         min(date_trunc('month', transaction_date)::date) filter (
             where is_free_tx
         ) as first_free_tx_month,
+        min(date_trunc('month', transaction_date)::date) filter (
+            where is_discount_tx
+        ) as first_discount_tx_month,
         bool_or(is_free_tx) as ever_used_free_tx,
         bool_or(is_discount_tx) as ever_used_discount_tx
     from {{ ref('int_transactions_clean') }}
@@ -69,6 +72,7 @@ select
     coalesce(m.gender_clean, 'unknown') as gender_clean,
     t.first_tx_month,
     t.first_free_tx_month,
+    t.first_discount_tx_month,
     coalesce(t.ever_used_free_tx, false) as ever_used_free_tx,
     coalesce(t.ever_used_discount_tx, false) as ever_used_discount_tx,
     cp.cohort_month,

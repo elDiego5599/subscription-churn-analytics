@@ -39,6 +39,8 @@ select
     coalesce(d.is_left_censored, false) as is_left_censored,
     coalesce(d.ever_used_free_tx, false) as ever_used_free_tx,
     coalesce(d.ever_used_discount_tx, false) as ever_used_discount_tx,
+    d.first_free_tx_month,
+    d.first_discount_tx_month,
     case
         when d.cohort_month is not null
             then (

@@ -1,4 +1,20 @@
-with member_months_enriched as (
+with obs_cutoff as (
+    select
+        max(month_start) filter (
+            where not is_provisional_month
+        ) as latest_complete_observable_month
+    from {{ ref('fct_member_month') }}
+),
+
+prev2_usage as (
+    select
+        msno,
+        month_start,
+        total_hours
+    from {{ ref('fct_member_month') }}
+),
+
+member_months_enriched as (
     select
         curr.msno,
         curr.month_start,
@@ -19,258 +35,540 @@ with member_months_enriched as (
         coalesce(prev.eom_payment_method_id::varchar, 'unknown') as payment_method_val,
         coalesce(prev.eom_plan_bucket, 'unknown') as plan_bucket_val,
         case
-            when curr.ever_used_free_tx and curr.ever_used_discount_tx
+            when
+                curr.first_free_tx_month is not null
+                and curr.first_free_tx_month <= prev.month_start
+                and curr.first_discount_tx_month is not null
+                and curr.first_discount_tx_month <= prev.month_start
                 then 'free_and_discount_user'
-            when curr.ever_used_free_tx then 'free_trial_user'
-            when curr.ever_used_discount_tx then 'discount_user'
+            when
+                curr.first_free_tx_month is not null
+                and curr.first_free_tx_month <= prev.month_start
+                then 'free_trial_user'
+            when
+                curr.first_discount_tx_month is not null
+                and curr.first_discount_tx_month <= prev.month_start
+                then 'discount_user'
             else 'full_price_only'
-        end as pricing_tier_val
+        end as pricing_tier_val,
+        case
+            when prev2.msno is null or prev2.total_hours <= 0 then 'no_prior_usage'
+            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours <= -0.50
+                then 'drop_gt_50pct'
+            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours <= -0.20
+                then 'drop_20_to_50pct'
+            when (coalesce(prev.total_hours, 0.0) - prev2.total_hours) / prev2.total_hours >= 0.20
+                then 'increase_gt_20pct'
+            else 'stable'
+        end as usage_trend_val
     from {{ ref('fct_member_month') }} as curr
     left join {{ ref('fct_member_month') }} as prev
         on
             curr.msno = prev.msno
             and (curr.month_start - interval 1 month)::date = prev.month_start
+    left join prev2_usage as prev2
+        on
+            curr.msno = prev2.msno
+            and (curr.month_start - interval 2 month)::date = prev2.month_start
     where
         not curr.is_provisional_month
         and curr.prev_tracked_mrr_ntd > 0
 ),
 
-profile_unpivoted as (
+trial_conversion as (
+    select
+        'pricing_tier' as profile_dimension,
+        'free_trial_user' as profile_value,
+        round(
+            count(*) filter (
+                where d.cohort_month is not null and d.cohort_month >= d.first_free_tx_month
+            )::double
+            / nullif(count(*), 0),
+            4
+        ) as trial_to_paid_conversion_rate
+    from {{ ref('dim_member') }} as d
+    cross join obs_cutoff as o
+    where
+        d.first_free_tx_month is not null
+        and d.first_free_tx_month = d.first_tx_month
+        and d.first_free_tx_month <= o.latest_complete_observable_month
+),
+
+agg_auto_renew as (
     select
         'auto_renew' as profile_dimension,
         auto_renew_val as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by auto_renew_val
+),
 
-    union all
-
+agg_payment_method as (
     select
         'payment_method' as profile_dimension,
         payment_method_val as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by payment_method_val
+),
 
-    union all
-
+agg_plan_bucket as (
     select
         'plan_bucket' as profile_dimension,
         plan_bucket_val as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by plan_bucket_val
+),
 
-    union all
-
+agg_pricing_tier as (
     select
         'pricing_tier' as profile_dimension,
         pricing_tier_val as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by pricing_tier_val
+),
 
-    union all
-
+agg_channel as (
     select
         'channel' as profile_dimension,
         case
             when registered_via = -1 then 'unknown'
             else concat('channel_', registered_via::varchar)
         end as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by
+        case
+            when registered_via = -1 then 'unknown'
+            else concat('channel_', registered_via::varchar)
+        end
+),
 
-    union all
-
+agg_age_band as (
     select
         'age_band' as profile_dimension,
         age_band as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
     from member_months_enriched
+    group by age_band
+),
 
-    union all
-
+agg_city as (
     select
         'city' as profile_dimension,
         case
             when city = -1 then 'unknown'
             else concat('city_', city::varchar)
         end as profile_value,
-        msno,
-        mrr_movement_type,
-        churned_mrr_ntd,
-        churn_cause,
-        active_days,
-        total_hours
-    from member_months_enriched
-),
-
-trial_conversion as (
-    select
-        case
-            when ever_used_free_tx and ever_used_discount_tx then 'free_and_discount_user'
-            when ever_used_free_tx then 'free_trial_user'
-        end as pricing_tier_val,
-        round(
-            count(*) filter (where cohort_month is not null)::double / nullif(count(*), 0),
-            4
-        ) as trial_to_paid_conversion_rate
-    from {{ ref('dim_member') }}
-    where ever_used_free_tx
-    group by
-        case
-            when ever_used_free_tx and ever_used_discount_tx then 'free_and_discount_user'
-            when ever_used_free_tx then 'free_trial_user'
-        end
-),
-
-dim_profiles as (
-    select
-        p.profile_dimension,
-        p.profile_value,
-        count(*)::bigint as member_months_at_risk,
-        count(distinct p.msno)::bigint as distinct_members,
-        count(*) filter (where p.mrr_movement_type = 'churn')::bigint as churned_spells,
-        round(
-            count(*) filter (where p.mrr_movement_type = 'churn')::double / nullif(count(*), 0),
-            4
-        ) as monthly_churn_rate,
-        round(
-            count(*) filter (
-                where p.mrr_movement_type = 'churn' and p.churn_cause = 'explicit_cancel'
-            )::double
-            / nullif(count(*) filter (where p.mrr_movement_type = 'churn'), 0),
-            4
-        ) as explicit_cancel_share,
-        round(
-            count(*) filter (
-                where p.mrr_movement_type = 'churn' and p.churn_cause = 'manual_non_renewal'
-            )::double
-            / nullif(count(*) filter (where p.mrr_movement_type = 'churn'), 0),
-            4
-        ) as manual_non_renewal_share,
-        round(
-            count(*) filter (
-                where p.mrr_movement_type = 'churn' and p.churn_cause = 'auto_renew_lapse'
-            )::double
-            / nullif(count(*) filter (where p.mrr_movement_type = 'churn'), 0),
-            4
-        ) as auto_renew_lapse_share,
-        round(sum(p.churned_mrr_ntd), 4) as churned_mrr_ntd,
-        round(avg(p.total_hours), 2) as avg_monthly_hours,
-        round(avg(p.active_days), 2) as avg_active_days,
-        case
-            when p.profile_dimension = 'pricing_tier' then tc.trial_to_paid_conversion_rate
-        end as trial_to_paid_conversion_rate
-    from profile_unpivoted as p
-    left join trial_conversion as tc
-        on
-            p.profile_dimension = 'pricing_tier'
-            and p.profile_value = tc.pricing_tier_val
-    group by p.profile_dimension, p.profile_value, tc.trial_to_paid_conversion_rate
-),
-
-usage_trend_profiles as (
-    select
-        'pre_churn_usage_trend' as profile_dimension,
-        case
-            when usage_hours_m1 is null or usage_hours_m1 <= 0 or usage_hours_m0 is null
-                then 'no_prior_usage'
-            when usage_drop_pct_m1_to_m0 <= -0.50 then 'drop_gt_50pct'
-            when usage_drop_pct_m1_to_m0 <= -0.20 then 'drop_20_to_50pct'
-            when usage_drop_pct_m1_to_m0 >= 0.20 then 'increase_gt_20pct'
-            else 'stable'
-        end as profile_value,
         count(*)::bigint as member_months_at_risk,
         count(distinct msno)::bigint as distinct_members,
-        count(*) filter (where churn_status = 'churned')::bigint as churned_spells,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
         round(
-            count(*) filter (where churn_status = 'churned')::double / nullif(count(*), 0),
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
             4
         ) as monthly_churn_rate,
         round(
             count(*) filter (
-                where churn_status = 'churned' and churn_cause = 'explicit_cancel'
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
             )::double
-            / nullif(count(*) filter (where churn_status = 'churned'), 0),
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
             4
         ) as explicit_cancel_share,
         round(
             count(*) filter (
-                where churn_status = 'churned' and churn_cause = 'manual_non_renewal'
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
             )::double
-            / nullif(count(*) filter (where churn_status = 'churned'), 0),
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
             4
         ) as manual_non_renewal_share,
         round(
             count(*) filter (
-                where churn_status = 'churned' and churn_cause = 'auto_renew_lapse'
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
             )::double
-            / nullif(count(*) filter (where churn_status = 'churned'), 0),
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
             4
         ) as auto_renew_lapse_share,
-        round(sum(terminal_mrr_ntd) filter (where churn_status = 'churned'), 4) as churned_mrr_ntd,
-        round(avg(usage_hours_m0), 2) as avg_monthly_hours,
-        round(avg(active_days_m0), 2) as avg_active_days,
-        null::double as trial_to_paid_conversion_rate
-    from {{ ref('fct_churn_events') }}
-    where not is_right_censored
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
+    from member_months_enriched
     group by
         case
-            when usage_hours_m1 is null or usage_hours_m1 <= 0 or usage_hours_m0 is null
-                then 'no_prior_usage'
-            when usage_drop_pct_m1_to_m0 <= -0.50 then 'drop_gt_50pct'
-            when usage_drop_pct_m1_to_m0 <= -0.20 then 'drop_20_to_50pct'
-            when usage_drop_pct_m1_to_m0 >= 0.20 then 'increase_gt_20pct'
-            else 'stable'
+            when city = -1 then 'unknown'
+            else concat('city_', city::varchar)
         end
+),
+
+agg_usage_trend as (
+    select
+        'pre_churn_usage_trend' as profile_dimension,
+        usage_trend_val as profile_value,
+        count(*)::bigint as member_months_at_risk,
+        count(distinct msno)::bigint as distinct_members,
+        count(*) filter (where mrr_movement_type = 'churn')::bigint as churned_spells,
+        round(
+            count(*) filter (where mrr_movement_type = 'churn')::double / nullif(count(*), 0),
+            4
+        ) as monthly_churn_rate,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'explicit_cancel'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as explicit_cancel_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'manual_non_renewal'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as manual_non_renewal_share,
+        round(
+            count(*) filter (
+                where mrr_movement_type = 'churn' and churn_cause = 'auto_renew_lapse'
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as auto_renew_lapse_share,
+        round(
+            count(*) filter (
+                where
+                    mrr_movement_type = 'churn'
+                    and (
+                        churn_cause is null
+                        or churn_cause not in (
+                            'explicit_cancel', 'manual_non_renewal', 'auto_renew_lapse'
+                        )
+                    )
+            )::double
+            / nullif(count(*) filter (where mrr_movement_type = 'churn'), 0),
+            4
+        ) as other_churn_share,
+        round(sum(churned_mrr_ntd), 4) as churned_mrr_ntd,
+        round(avg(total_hours), 2) as avg_monthly_hours,
+        round(avg(active_days), 2) as avg_active_days
+    from member_months_enriched
+    group by usage_trend_val
+),
+
+all_profiles as (
+    select * from agg_auto_renew
+    union all
+    select * from agg_payment_method
+    union all
+    select * from agg_plan_bucket
+    union all
+    select * from agg_pricing_tier
+    union all
+    select * from agg_channel
+    union all
+    select * from agg_age_band
+    union all
+    select * from agg_city
+    union all
+    select * from agg_usage_trend
 )
 
 select
-    profile_dimension,
-    profile_value,
-    member_months_at_risk,
-    distinct_members,
-    churned_spells,
-    monthly_churn_rate,
-    explicit_cancel_share,
-    manual_non_renewal_share,
-    auto_renew_lapse_share,
-    coalesce(churned_mrr_ntd, 0.0) as churned_mrr_ntd,
-    avg_monthly_hours,
-    avg_active_days,
-    trial_to_paid_conversion_rate,
-    coalesce(distinct_members >= 50, false) as meets_privacy_threshold
-from (
-    select * from dim_profiles
-    union all
-    select * from usage_trend_profiles
-)
-order by profile_dimension asc, distinct_members desc, profile_value asc
+    p.profile_dimension,
+    p.profile_value,
+    p.member_months_at_risk,
+    p.distinct_members,
+    p.churned_spells,
+    p.monthly_churn_rate,
+    p.explicit_cancel_share,
+    p.manual_non_renewal_share,
+    p.auto_renew_lapse_share,
+    p.other_churn_share,
+    coalesce(p.churned_mrr_ntd, 0.0) as churned_mrr_ntd,
+    p.avg_monthly_hours,
+    p.avg_active_days,
+    tc.trial_to_paid_conversion_rate,
+    coalesce(p.distinct_members >= 50, false) as meets_privacy_threshold
+from all_profiles as p
+left join trial_conversion as tc
+    on
+        p.profile_dimension = tc.profile_dimension
+        and p.profile_value = tc.profile_value
+order by p.profile_dimension asc, p.distinct_members desc, p.profile_value asc

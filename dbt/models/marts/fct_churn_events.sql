@@ -44,8 +44,8 @@ select
     l1.active_days as active_days_m1,
     l2.active_days as active_days_m2,
     case
-        when l1.total_hours > 0 and l0.total_hours is not null
-            then round((l0.total_hours - l1.total_hours) / l1.total_hours, 4)
+        when l1.total_hours > 0
+            then round((coalesce(l0.total_hours, 0.0) - l1.total_hours) / l1.total_hours, 4)
     end as usage_drop_pct_m1_to_m0
 from {{ ref('int_churn_events') }} as e
 left join {{ ref('dim_member') }} as d

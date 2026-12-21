@@ -154,16 +154,11 @@ monthly_recognized_revenue as (
         r.msno,
         m.month_start,
         sum(
-            case
-                when r.effective_plan_days >= 28
-                    then
-                        (
-                            least(r.effective_expire_date, m.next_month_start)
-                            - greatest(r.revenue_start_date, m.month_start)
-                        )::double
-                        * (r.actual_amount_paid::double / r.effective_plan_days::double)
-                else 0.0
-            end
+            (
+                least(r.effective_expire_date, m.next_month_start)
+                - greatest(r.revenue_start_date, m.month_start)
+            )::double
+            * (r.actual_amount_paid::double / r.effective_plan_days::double)
         ) as recognized_revenue_ntd,
         sum(
             case
@@ -222,8 +217,10 @@ eom_covered as (
 grace_candidates as (
     select
         s.msno,
+        s.spell_start_date,
         m.month_start,
         m.month_end,
+        m.snapshot_cutoff_date,
         s.terminal_payment_method_id,
         s.terminal_plan_days,
         s.terminal_is_auto_renew
@@ -267,7 +264,11 @@ eom_grace as (
         on
             gc.msno = i.msno
             and i.mrr_ntd > 0
+            and i.effective_expire_date > i.service_start_date
+            and gc.spell_start_date <= i.effective_expire_date
             and gc.month_end >= i.effective_expire_date
+            and (least(gc.month_end, gc.snapshot_cutoff_date) - interval 30 day)::date
+            <= i.effective_expire_date
     qualify row_number() over (
         partition by gc.msno, gc.month_start
         order by i.effective_expire_date desc, i.tx_seq desc

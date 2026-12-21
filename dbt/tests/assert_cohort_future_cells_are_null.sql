@@ -13,7 +13,8 @@ where
     (cohort_month + (month_of_life || ' months')::interval)::date
     > latest_complete_observable_month
     and (
-        logo_retention_rate is not null
+        retained_members is not null
+        or logo_retention_rate is not null
         or grr_rate is not null
         or nrr_rate is not null
     )

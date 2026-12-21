@@ -13,7 +13,8 @@ acq_members as (
         d.cohort_month,
         case
             when d.cohort_is_auto_renew = 1 then 'auto_renew'
-            else 'manual'
+            when d.cohort_is_auto_renew = 0 then 'manual'
+            else 'unknown'
         end as auto_renew_val,
         c.latest_complete_observable_month
     from {{ ref('dim_member') }} as d
@@ -71,11 +72,9 @@ member_rev as (
             0.0
         ) as rev_24m_ntd,
         coalesce(sum(f.recognized_revenue_ntd), 0.0) as total_rec_rev_ntd,
-        count(*) filter (where f.active_paid_mrr_ntd > 0)::bigint as active_paid_months,
+        count(*) filter (where f.recognized_revenue_ntd > 0)::bigint as active_paid_months,
         count(*) filter (where f.prev_tracked_mrr_ntd > 0)::bigint as at_risk_months,
-        count(*) filter (
-            where f.prev_tracked_mrr_ntd > 0 and not f.is_active_eom
-        )::bigint as churn_events
+        count(*) filter (where f.mrr_movement_type = 'churn')::bigint as churn_events
     from acq_members as a
     left join {{ ref('fct_member_month') }} as f
         on
@@ -180,6 +179,7 @@ select
     round(cs.avg_rev_12m_ntd * {{ var('gross_margin_rate') }}, 4) as empirical_ltv_12m_ntd,
     round(cs.avg_rev_24m_ntd * {{ var('gross_margin_rate') }}, 4) as empirical_ltv_24m_ntd,
     round(cs.avg_rev_12m_ntd * 0.25, 4) as empirical_ltv_12m_gm25_ntd,
+    round(cs.avg_rev_12m_ntd * 0.30, 4) as empirical_ltv_12m_gm30_ntd,
     round(cs.avg_rev_12m_ntd * 0.35, 4) as empirical_ltv_12m_gm35_ntd,
     round((cs.avg_rev_12m_ntd * {{ var('gross_margin_rate') }}) / 3.0, 4) as max_cac_3x_12m_ntd,
     round(cs.arpu_monthly_ntd, 4) as arpu_monthly_ntd,
