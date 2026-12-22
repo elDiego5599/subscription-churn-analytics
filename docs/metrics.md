@@ -125,6 +125,14 @@ Monthly revenue lost to churn is reported in three distinct forms:
 - `churned_gross_profit_ntd`: `churned_mrr_ntd * gross_margin` (assumption-labeled).
 - `annualized_run_rate_lost_ntd`: `churned_mrr_ntd * 12`, labeled as annualized run-rate impact rather than realized cash loss.
 
+## Known dataset anomalies and analysis windows
+
+Starting in March 2015, KKBox logs include non-cancel transactions with `payment_plan_days = 0` and positive `actual_amount_paid`. Volume spikes in April 2015 (`187,165` rows, `30.41M NTD` cash collected) and May 2015 (`232,544` rows, `40.19M NTD`), then stabilizes near `71,000` rows per month (`~10.6M NTD`).
+
+Per ADR 0002, imputed-duration rows preserve subscription continuity (`is_duration_imputed = true`) while carrying `mrr_ntd = 0` and `recognized_revenue_ntd = 0`. Across April and May 2015, that rule creates `51.5M NTD` of `other` MRR churn without a spell exit, raising full-window `other_churn_share` on `auto_renew` (`41.7%`) and `discount_user` (`56.9%`).
+
+From `2016-01` through `2017-02`, `other` MRR churn stays between `1.7%` and `6.1%` (`3.0%` in February 2017), and 100% of true spell exits have an assigned churn cause. Rather than inventing revenue values for zero-day rows, the rules stay unchanged. Revenue-loss and discount/trial analyses report both the full complete window (`2015-01` to `2017-02`) and the clean `2016-01` to `2017-02` window, while keeping March 2017 flagged provisional.
+
 ## Metric ownership map
 
 | Metric or output | Owning dbt model |
