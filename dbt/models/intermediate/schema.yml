@@ -73,3 +73,29 @@ models:
           - accepted_values:
               arguments:
                 values: ["voluntary_or_manual", "passive"]
+
+  - name: int_member_months
+    description: Member-month active status, EOM MRR, grace MRR, prorated revenue, and bridge movements.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+      - name: month_start
+        tests:
+          - not_null
+      - name: is_active_eom
+        tests:
+          - not_null
+      - name: mrr_movement_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - new
+                  - reactivation
+                  - expansion
+                  - contraction
+                  - retained
+                  - churn
+                  - none

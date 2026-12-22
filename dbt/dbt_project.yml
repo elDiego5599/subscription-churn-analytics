@@ -26,9 +26,20 @@ models:
     intermediate:
       +materialized: table
       +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
 
 seeds:
   subscription_churn_analytics:
+    assumptions:
+      +schema: seeds
+      cac_assumptions:
+        +column_types:
+          registered_via: integer
+          cac_scenario_label: varchar
+          cac_ntd: double
+          is_assumption: boolean
     fixtures:
       +schema: fixtures
       fixture_members_v3:

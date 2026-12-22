@@ -1,0 +1,16 @@
+version: 2
+
+exposures:
+  - name: powerbi_subscription_churn_report
+    type: dashboard
+    maturity: medium
+    description: >-
+      Executive Power BI report covering monthly MRR bridge, cohort retention,
+      segment churn profiles, and channel LTV/CAC assumptions built from aggregated CSV exports.
+    depends_on:
+      - ref('mart_mrr_bridge')
+      - ref('mart_cohort_retention')
+      - ref('mart_unit_economics')
+      - ref('mart_churn_profiles')
+    owner:
+      name: Diego Angarita

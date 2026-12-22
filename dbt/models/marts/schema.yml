@@ -1,0 +1,226 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar month dimension spanning the observed transaction window.
+    columns:
+      - name: month_start
+        tests:
+          - not_null
+          - unique
+      - name: month_end
+        tests:
+          - not_null
+      - name: is_provisional_month
+        tests:
+          - not_null
+
+  - name: dim_channel
+    description: Registration channel dimension with unknown fallback for missing member rows.
+    columns:
+      - name: registered_via
+        tests:
+          - not_null
+          - unique
+      - name: channel_label
+        tests:
+          - not_null
+
+  - name: dim_payment_method
+    description: Payment method dimension derived from cleaned transactions.
+    columns:
+      - name: payment_method_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_plan
+    description: Distinct effective plan length dimension with commercial plan buckets.
+    columns:
+      - name: effective_plan_days
+        tests:
+          - not_null
+          - unique
+      - name: plan_bucket
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["short_pass", "monthly", "quarterly", "semiannual", "annual"]
+
+  - name: dim_member
+    description: Member dimension combining members_v3 and transacting members with cohort metadata.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+          - unique
+      - name: registered_via
+        tests:
+          - not_null
+      - name: is_left_censored
+        tests:
+          - not_null
+      - name: ever_used_free_tx
+        tests:
+          - not_null
+      - name: ever_used_discount_tx
+        tests:
+          - not_null
+
+  - name: fct_transactions
+    description: View over cleaned atomic transactions with list MRR reference and plan bucket.
+    columns:
+      - name: row_hash
+        tests:
+          - not_null
+          - unique
+      - name: msno
+        tests:
+          - not_null
+
+  - name: fct_churn_events
+    description: Spell-level churn facts enriched with member attributes and 3-month pre-churn usage.
+    columns:
+      - name: spell_id
+        tests:
+          - not_null
+          - unique
+      - name: msno
+        tests:
+          - not_null
+      - name: churn_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["churned", "right_censored"]
+
+  - name: fct_member_month
+    description: Member-month fact table joining MRR movements, cohorts, and monthly listening usage.
+    columns:
+      - name: msno
+        tests:
+          - not_null
+      - name: month_start
+        tests:
+          - not_null
+      - name: mrr_movement_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - new
+                  - reactivation
+                  - expansion
+                  - contraction
+                  - retained
+                  - churn
+                  - none
+
+  - name: mart_mrr_bridge
+    description: Aggregated monthly MRR bridge with churn cause splits and revenue reconciliations.
+    columns:
+      - name: month_start
+        tests:
+          - not_null
+          - unique
+      - name: starting_mrr_ntd
+        tests:
+          - not_null
+      - name: ending_mrr_ntd
+        tests:
+          - not_null
+      - name: is_provisional_month
+        tests:
+          - not_null
+      - name: is_margin_assumption
+        tests:
+          - not_null
+
+  - name: mart_cohort_retention
+    description: Aggregated cohort logo, GRR, and NRR retention by slice and segment.
+    columns:
+      - name: cohort_slice
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["acquisition", "legacy_left_censored"]
+      - name: cohort_segment_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["all", "plan_bucket", "auto_renew"]
+      - name: cohort_segment_value
+        tests:
+          - not_null
+      - name: cohort_month
+        tests:
+          - not_null
+      - name: month_of_life
+        tests:
+          - not_null
+      - name: meets_privacy_threshold
+        tests:
+          - not_null
+
+  - name: mart_unit_economics
+    description: Channel LTV, break-even CAC, and illustrative CAC scenario sensitivity mart.
+    columns:
+      - name: registered_via
+        tests:
+          - not_null
+      - name: auto_renew_segment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["all", "auto_renew", "manual", "unknown"]
+      - name: cac_scenario_label
+        tests:
+          - not_null
+      - name: is_assumption
+        tests:
+          - not_null
+      - name: is_margin_assumption
+        tests:
+          - not_null
+      - name: is_formula_ceiling
+        tests:
+          - not_null
+      - name: meets_privacy_threshold
+        tests:
+          - not_null
+
+  - name: mart_churn_profiles
+    description: >-
+      Aggregated churn rates and usage comparisons across eight subscriber dimensions,
+      using point-in-time pricing tiers, unbiased trial-first conversion on free_trial_user,
+      and leading-indicator t-1 vs t-2 usage trends across all paid at-risk member-months.
+    columns:
+      - name: profile_dimension
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - auto_renew
+                  - payment_method
+                  - plan_bucket
+                  - pricing_tier
+                  - channel
+                  - age_band
+                  - city
+                  - pre_churn_usage_trend
+      - name: profile_value
+        tests:
+          - not_null
+      - name: distinct_members
+        tests:
+          - not_null
+      - name: meets_privacy_threshold
+        tests:
+          - not_null
