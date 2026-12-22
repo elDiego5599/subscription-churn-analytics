@@ -1,5 +1,5 @@
 # Raw and derived data never get committed (Kaggle terms forbid redistribution)
-data/
+/data/
 *.duckdb
 *.duckdb.wal
 *.parquet
