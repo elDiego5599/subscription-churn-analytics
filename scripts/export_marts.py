@@ -75,11 +75,13 @@ def export_marts(
     tables: Sequence[str] | None = None,
     min_member_count: int = 50,
 ) -> list[ExportResult]:
-    if min_member_count < 1:
-        raise ValueError(f"min_member_count must be >= 1, got {min_member_count}")
+    if min_member_count < 50:
+        raise ValueError(f"min_member_count must be >= 50, got {min_member_count}")
 
     validated_schema = _validate_identifier(schema, "schema")
-    requested_tables = list(EXPORTABLE_MARTS.keys()) if tables is None else list(tables)
+    requested_tables = (
+        list(EXPORTABLE_MARTS.keys()) if tables is None else list(dict.fromkeys(tables))
+    )
 
     for table_name in requested_tables:
         if table_name not in EXPORTABLE_MARTS:

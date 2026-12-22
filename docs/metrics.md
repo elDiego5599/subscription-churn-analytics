@@ -133,6 +133,8 @@ Per ADR 0002, imputed-duration rows preserve subscription continuity (`is_durati
 
 From `2016-01` through `2017-02`, `other` MRR churn stays between `1.7%` and `6.1%` (`3.0%` in February 2017), and 100% of true spell exits have an assigned churn cause. Rather than inventing revenue values for zero-day rows, the rules stay unchanged. Revenue-loss and discount/trial analyses report both the full complete window (`2015-01` to `2017-02`) and the clean `2016-01` to `2017-02` window, while keeping March 2017 flagged provisional.
 
+For `mart_cohort_retention`, `meets_privacy_threshold` checks `cohort_size_members >= 50` (minimum exported cohort size is `101`); late-tenure rows may therefore show fewer than 50 remaining retained members from those cohorts.
+
 ## Metric ownership map
 
 | Metric or output | Owning dbt model |

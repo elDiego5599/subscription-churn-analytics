@@ -101,6 +101,7 @@ clean_window as (
         round(coalesce(sum(churned_mrr_ntd), 0.0), 4) as churned_mrr_ntd,
         round(avg(total_hours), 2) as avg_monthly_hours,
         round(avg(active_days), 2) as avg_active_days,
+        -- Conversion rate is tracked on the full trial-first window only.
         null::double as trial_to_paid_conversion_rate
     from clean_window_base
     group by pricing_tier

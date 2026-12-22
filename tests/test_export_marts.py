@@ -158,6 +158,22 @@ def test_export_marts_rejects_bridge_row_below_min_member_count(tmp_path: Path) 
     assert not (out_dir / "mart_mrr_bridge.csv").exists()
 
 
+def test_export_marts_enforces_floor_and_deduplicates_tables(tmp_path: Path) -> None:
+    db_path = tmp_path / "warehouse.duckdb"
+    out_dir = tmp_path / "exports"
+    _create_sample_warehouse(db_path)
+
+    with pytest.raises(ValueError, match="min_member_count"):
+        export_marts(db_path, out_dir, tables=["mart_mrr_bridge"], min_member_count=10)
+
+    results = export_marts(
+        db_path,
+        out_dir,
+        tables=["mart_mrr_bridge", "mart_mrr_bridge"],
+    )
+    assert [r.table_name for r in results] == ["mart_mrr_bridge"]
+
+
 def test_cli_main_exports_and_returns_zero(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

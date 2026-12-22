@@ -35,5 +35,6 @@ select
     u.avg_monthly_hours,
     u.avg_active_days
 from usage_profiles as u
-cross join baseline as b
+left join baseline as b
+    on true
 order by u.monthly_churn_rate desc

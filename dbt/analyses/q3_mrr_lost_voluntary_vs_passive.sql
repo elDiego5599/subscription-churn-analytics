@@ -3,6 +3,7 @@ with bridge as (
         month_start,
         is_provisional_month,
         is_margin_assumption,
+        gross_margin_assumption,
         starting_mrr_ntd,
         ending_mrr_ntd,
         churned_mrr_ntd,
@@ -24,7 +25,10 @@ window_summaries as (
         count(*)::bigint as months_count,
         round(avg(ending_mrr_ntd), 4) as avg_or_ending_mrr_ntd,
         round(sum(churned_mrr_ntd), 4) as total_churned_mrr_ntd,
-        round(avg(churned_mrr_ntd), 4) as avg_monthly_churned_mrr_ntd,
+        round(
+            avg(churned_mrr_ntd) filter (where starting_mrr_ntd > 0),
+            4
+        ) as avg_monthly_churned_mrr_ntd,
         round(
             sum(churned_mrr_ntd) / nullif(sum(starting_mrr_ntd), 0),
             4
@@ -47,11 +51,17 @@ window_summaries as (
             4
         ) as other_share,
         round(sum(churned_gross_profit_ntd), 4) as churned_gross_profit_ntd,
-        round(avg(annualized_run_rate_lost_ntd), 4) as annualized_run_rate_lost_ntd,
+        round(
+            avg(annualized_run_rate_lost_ntd) filter (where starting_mrr_ntd > 0),
+            4
+        ) as annualized_run_rate_lost_ntd,
+        max(gross_margin_assumption) as gross_margin_assumption,
         bool_or(is_margin_assumption) as is_margin_assumption,
         false as is_provisional_month
     from bridge
-    where not is_provisional_month
+    where
+        not is_provisional_month
+        and month_start between date '2015-01-01' and date '2017-02-01'
 
     union all
 
@@ -62,7 +72,10 @@ window_summaries as (
         count(*)::bigint as months_count,
         round(avg(ending_mrr_ntd), 4) as avg_or_ending_mrr_ntd,
         round(sum(churned_mrr_ntd), 4) as total_churned_mrr_ntd,
-        round(avg(churned_mrr_ntd), 4) as avg_monthly_churned_mrr_ntd,
+        round(
+            avg(churned_mrr_ntd) filter (where starting_mrr_ntd > 0),
+            4
+        ) as avg_monthly_churned_mrr_ntd,
         round(
             sum(churned_mrr_ntd) / nullif(sum(starting_mrr_ntd), 0),
             4
@@ -85,11 +98,17 @@ window_summaries as (
             4
         ) as other_share,
         round(sum(churned_gross_profit_ntd), 4) as churned_gross_profit_ntd,
-        round(avg(annualized_run_rate_lost_ntd), 4) as annualized_run_rate_lost_ntd,
+        round(
+            avg(annualized_run_rate_lost_ntd) filter (where starting_mrr_ntd > 0),
+            4
+        ) as annualized_run_rate_lost_ntd,
+        max(gross_margin_assumption) as gross_margin_assumption,
         bool_or(is_margin_assumption) as is_margin_assumption,
         false as is_provisional_month
     from bridge
-    where month_start between date '2016-01-01' and date '2017-02-01'
+    where
+        not is_provisional_month
+        and month_start between date '2016-01-01' and date '2017-02-01'
 ),
 
 monthly_rows as (
@@ -119,6 +138,7 @@ monthly_rows as (
         round(churned_mrr_other_ntd / nullif(churned_mrr_ntd, 0), 4) as other_share,
         churned_gross_profit_ntd,
         annualized_run_rate_lost_ntd,
+        gross_margin_assumption,
         is_margin_assumption,
         is_provisional_month
     from bridge
