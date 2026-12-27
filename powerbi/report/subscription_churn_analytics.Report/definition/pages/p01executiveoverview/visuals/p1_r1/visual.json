@@ -48,7 +48,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Segment: Manual renewal (9.57% monthly churn vs 5.51% auto-renew; 47.2M NTD lost in 14m, 40.5M/yr annualized).",
+                    "value": "Segment: Manual renewal (8.62% clean-window monthly churn vs 3.45% auto-renew; 47.2M NTD lost in 14m, 40.5M/yr annualized).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sized impact: ~4.0M NTD/yr MRR saved at 10% conversion (~8.1M at 20%). Track: Manual-to-auto conversion % & M1 retention.",
+                    "value": "Sized impact: ~2.4M NTD/yr MRR saved at 10% conversion (~4.9M at 20%, applying 60% relative churn cut). Track: Manual-to-auto % & M1.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

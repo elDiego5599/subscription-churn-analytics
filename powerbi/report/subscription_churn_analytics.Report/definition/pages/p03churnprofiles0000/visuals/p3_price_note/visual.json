@@ -34,7 +34,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Discount-only churn drops to 2.65% (0.59x full price 4.51%); full-window 5.99% is inflated by 56.9% imputed-duration rows in Apr-May 2015. Free trials churn at 9.81% (2.18x).",
+                    "value": "Discount-only churn drops to 2.65% (0.59x full price 4.51%); full-window 5.99% is inflated by 56.9% other-cause churn share from Apr-May 2015 imputed durations. Free trials churn at 9.81% (2.18x).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",

@@ -48,7 +48,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Segment: M1 cliff (14.6% drop), free trials (9.81% churn, 17.2% convert), and >50% usage drop (7.18% vs 5.34% stable).",
+                    "value": "Segment: M1 cliff (14.6% drop), clean-window free trials (9.81% churn; 17.2% full-window convert), and >50% usage drop (7.18% vs 5.34% full-window).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sized impact: ~2.5M NTD/yr MRR saved per 10% cut in explicit cancels (25.0M/yr). Track: M1 retention & trial-to-paid %.",
+                    "value": "Sized impact: ~2.5M NTD/yr MRR saved per 10% cut in explicit cancels (25.0M/yr clean window). Track: M1 retention & trial-to-paid %.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

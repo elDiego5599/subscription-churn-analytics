@@ -199,12 +199,13 @@ table _Measures
 		displayFolder: Retention
 		lineageTag: d653e6e5-99cd-55b4-a2fb-21ba9d29d875
 
-	measure 'M12 Auto-Renew vs Manual' =
+	measure 'M12 Auto-Renew Lift (pp)' =
 			VAR AutoR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "auto_renew", mart_cohort_retention[month_of_life] = 12)
 			VAR ManR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "manual", mart_cohort_retention[month_of_life] = 12)
-			RETURN FORMAT(AutoR, "0.0%") & " vs " & FORMAT(ManR, "0.0%")
+			RETURN (AutoR - ManR) * 100
+		formatString: +0.0" pp"
 		displayFolder: Retention
-		lineageTag: 5f9dace4-c84a-513a-8836-7ec0a588e555
+		lineageTag: e94e3d9a-2851-5e58-9877-f3d05eed3e5f
 
 	measure 'Empirical LTV 12m (NTD)' =
 			VAR BaseTable = FILTER(mart_unit_economics, NOT ISBLANK(mart_unit_economics[empirical_ltv_12m_ntd]))

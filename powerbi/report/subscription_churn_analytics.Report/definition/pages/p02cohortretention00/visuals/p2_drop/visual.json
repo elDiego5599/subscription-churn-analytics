@@ -221,7 +221,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Matched Cohort Drop (pp, M1 to M15)'"
+                  "Value": "'Matched Cohort Drop (% of M0 Base, M1 to M15)'"
                 }
               }
             },

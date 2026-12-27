@@ -24,11 +24,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "M12 Auto-Renew vs Manual"
+                  "Property": "M12 Auto-Renew Lift (pp)"
                 }
               },
-              "queryRef": "_Measures.M12 Auto-Renew vs Manual",
-              "nativeQueryRef": "M12 Auto-Renew vs Manual"
+              "queryRef": "_Measures.M12 Auto-Renew Lift (pp)",
+              "nativeQueryRef": "M12 Auto-Renew Lift (pp)"
             }
           ]
         }
@@ -156,7 +156,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'M12 Auto-Renew vs Manual'"
+                  "Value": "'M12 Auto-Renew Lift'"
                 }
               }
             },
@@ -235,7 +235,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'+18.9 pp auto-renew advantage'"
+                  "Value": "'Auto-Renew 76.06% vs Manual 57.13%'"
                 }
               }
             },
