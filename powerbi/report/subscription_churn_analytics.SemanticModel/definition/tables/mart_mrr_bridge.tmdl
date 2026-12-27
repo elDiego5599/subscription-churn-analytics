@@ -1,0 +1,299 @@
+table mart_mrr_bridge
+	lineageTag: 8969a552-e0df-56c8-ac9a-e182a556a9af
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: a4a08788-8f67-5d68-9d62-814005acf6f7
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_end
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 58c4a0b7-3970-57bb-b5d1-af978c6f8c51
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_provisional_month
+		dataType: boolean
+		lineageTag: 6843b025-8df5-545d-9530-02bd0c9c40ba
+		summarizeBy: none
+		sourceColumn: is_provisional_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column starting_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 06cadb72-f1f5-5081-84e2-0c21653d45a9
+		summarizeBy: sum
+		sourceColumn: starting_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column new_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 76e5a95a-919f-553e-889b-6272ceb78ec9
+		summarizeBy: sum
+		sourceColumn: new_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column reactivation_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3eace85d-3191-52de-873f-e7ebc8f63a00
+		summarizeBy: sum
+		sourceColumn: reactivation_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column expansion_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 61875801-5136-5575-961c-3a6d8b95026a
+		summarizeBy: sum
+		sourceColumn: expansion_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column contraction_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 35b4274e-d2d1-50a2-b48d-1716ffeff070
+		summarizeBy: sum
+		sourceColumn: contraction_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 758e87d2-0ea4-56b4-b0d6-ac4f163b1499
+		summarizeBy: sum
+		sourceColumn: churned_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_paid_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: da0fd50a-9bbf-5409-9e6c-796e347a211a
+		summarizeBy: sum
+		sourceColumn: active_paid_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_in_grace_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 51fe8cf2-cd93-5468-b37a-8e6085ca0479
+		summarizeBy: sum
+		sourceColumn: active_in_grace_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column ending_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c568f0b7-b17f-56de-9054-79ada66c2f4c
+		summarizeBy: sum
+		sourceColumn: ending_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column reconciliation_residual_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 68056f1d-b441-5a98-9a4e-84255b7d0f02
+		summarizeBy: sum
+		sourceColumn: reconciliation_residual_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_explicit_cancel_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5f1482f0-aad0-54a6-955b-72d1eeb4c769
+		summarizeBy: sum
+		sourceColumn: churned_mrr_explicit_cancel_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_manual_non_renewal_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 29152daa-c65a-5179-8f89-d486fb6ea87a
+		summarizeBy: sum
+		sourceColumn: churned_mrr_manual_non_renewal_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_auto_renew_lapse_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a6e32658-3f98-5f19-b0fe-8faff670be8c
+		summarizeBy: sum
+		sourceColumn: churned_mrr_auto_renew_lapse_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_other_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 874eae3c-0bc5-56a8-8086-97ed9e9fc6e0
+		summarizeBy: sum
+		sourceColumn: churned_mrr_other_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_voluntary_or_manual_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 25edf8ec-82f0-5cdf-8834-db8dc7a7ed3b
+		summarizeBy: sum
+		sourceColumn: churned_mrr_voluntary_or_manual_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_passive_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 34433741-859b-580b-8591-c9cb22b61ebf
+		summarizeBy: sum
+		sourceColumn: churned_mrr_passive_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin_assumption
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 04d17fd1-1cce-5858-821a-5de8450fb578
+		summarizeBy: none
+		sourceColumn: gross_margin_assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_margin_assumption
+		dataType: boolean
+		lineageTag: 2a448ab4-05b6-5599-ab12-1c40969b43f8
+		summarizeBy: none
+		sourceColumn: is_margin_assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_gross_profit_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b30766f9-af59-5e3d-9ee6-de382393a738
+		summarizeBy: sum
+		sourceColumn: churned_gross_profit_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualized_run_rate_lost_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3a6dd6e9-b488-5271-aeb8-46f2d0d2a310
+		summarizeBy: sum
+		sourceColumn: annualized_run_rate_lost_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column recognized_revenue_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5c85a8ba-613d-597d-80bb-26b230be6a88
+		summarizeBy: sum
+		sourceColumn: recognized_revenue_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column short_plan_revenue_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 43b2cfb6-bf41-5a3c-8dd3-6d4f523b4427
+		summarizeBy: sum
+		sourceColumn: short_plan_revenue_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cash_collected_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: becab783-91b3-5ac6-a818-cdf87ed93543
+		summarizeBy: sum
+		sourceColumn: cash_collected_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_paid_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: eb3d9a26-9097-51a7-a0b8-132a6ea6c54e
+		summarizeBy: sum
+		sourceColumn: active_paid_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_in_grace_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: c698657d-cfc4-50d8-8c72-dc2a9f79f8fa
+		summarizeBy: sum
+		sourceColumn: active_in_grace_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_active_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: f17d52c7-dd7e-56d1-8793-a4f0728a871d
+		summarizeBy: sum
+		sourceColumn: total_active_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: dd624a08-3c9f-5873-9579-5a486f3e6f33
+		summarizeBy: sum
+		sourceColumn: churned_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: 56962951-5180-5d88-a1c8-7e655e9cb805
+		sortByColumn: month_start
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column analysis_window
+		dataType: string
+		lineageTag: 6d967e46-1072-579f-bee1-d4aa92b52dba
+		summarizeBy: none
+		sourceColumn: analysis_window
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_mrr_bridge = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\mart_mrr_bridge.csv"), [Delimiter=",", Columns=30, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"month_start", type date}, {"month_end", type date}, {"is_provisional_month", type logical}, {"starting_mrr_ntd", type number}, {"new_mrr_ntd", type number}, {"reactivation_mrr_ntd", type number}, {"expansion_mrr_ntd", type number}, {"contraction_mrr_ntd", type number}, {"churned_mrr_ntd", type number}, {"active_paid_mrr_ntd", type number}, {"active_in_grace_mrr_ntd", type number}, {"ending_mrr_ntd", type number}, {"reconciliation_residual_ntd", type number}, {"churned_mrr_explicit_cancel_ntd", type number}, {"churned_mrr_manual_non_renewal_ntd", type number}, {"churned_mrr_auto_renew_lapse_ntd", type number}, {"churned_mrr_other_ntd", type number}, {"churned_mrr_voluntary_or_manual_ntd", type number}, {"churned_mrr_passive_ntd", type number}, {"gross_margin_assumption", type number}, {"is_margin_assumption", type logical}, {"churned_gross_profit_ntd", type number}, {"annualized_run_rate_lost_ntd", type number}, {"recognized_revenue_ntd", type number}, {"short_plan_revenue_ntd", type number}, {"cash_collected_ntd", type number}, {"active_paid_members", Int64.Type}, {"active_in_grace_members", Int64.Type}, {"total_active_members", Int64.Type}, {"churned_members", Int64.Type}}, "en-US"),
+				    WithLabel = Table.AddColumn(Typed, "month_label", each Date.ToText([month_start], "yyyy-MM"), type text),
+				    WithWindow = Table.AddColumn(WithLabel, "analysis_window", each if [is_provisional_month] then "2017-03 (Provisional)" else if [month_start] >= #date(2016, 1, 1) then "2016-01 to 2017-02 (Clean)" else "2015-01 to 2015-12 (2015 Anomaly)", type text)
+				in
+				    WithWindow

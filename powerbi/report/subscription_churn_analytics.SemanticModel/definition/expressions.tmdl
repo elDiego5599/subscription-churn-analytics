@@ -1,0 +1,5 @@
+expression DataFolderPath = "C:\Users\Public\Documents\subscription-churn-analytics\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 980d80ba-66aa-5aed-8337-9aa2fbb37e7f
+
+	annotation PBI_NavigationStepName = Navigation
+	annotation PBI_ResultType = Text

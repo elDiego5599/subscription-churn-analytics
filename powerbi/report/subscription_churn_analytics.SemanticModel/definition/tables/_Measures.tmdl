@@ -1,0 +1,256 @@
+table _Measures
+	lineageTag: c622d585-8c66-582f-8516-e302b3e024a1
+
+	measure 'Opening MRR (NTD)' =
+			VAR MinM = MIN(mart_mrr_bridge[month_start])
+			RETURN CALCULATE(SUM(mart_mrr_bridge[starting_mrr_ntd]), mart_mrr_bridge[month_start] = MinM)
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: 8313f48a-a838-5bd1-9735-1c8aecb918c6
+
+	measure 'Opening MRR (M NTD)' = DIVIDE([Opening MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: cf42f5f7-3c8a-5577-9586-5a2b336b8317
+
+	measure 'Ending MRR (NTD)' =
+			VAR MaxM = MAX(mart_mrr_bridge[month_start])
+			RETURN CALCULATE(SUM(mart_mrr_bridge[ending_mrr_ntd]), mart_mrr_bridge[month_start] = MaxM)
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: aa126455-c041-5e3b-a8e7-288bf2e35e81
+
+	measure 'Ending MRR (M NTD)' = DIVIDE([Ending MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 647a1923-5bec-514b-8f14-37b2bd035180
+
+	measure 'MRR Growth vs Open %' = DIVIDE([Ending MRR (NTD)] - [Opening MRR (NTD)], [Opening MRR (NTD)])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: MRR Bridge
+		lineageTag: 756f6c45-8825-501f-a986-91e9eb669f4e
+
+	measure 'Total Churned MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: 2a5e222c-73fe-55f9-b22e-77df737e1357
+
+	measure 'Total Churned MRR (M NTD)' = DIVIDE([Total Churned MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 4a5e79c5-5192-5ab6-9f43-be1699be03b9
+
+	measure 'Avg Monthly Churned MRR (NTD)' = AVERAGEX(FILTER(mart_mrr_bridge, mart_mrr_bridge[starting_mrr_ntd] > 0), mart_mrr_bridge[churned_mrr_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: da8bd19a-0e22-5631-bfd2-2d9b30259ccb
+
+	measure 'Gross MRR Churn Rate' = DIVIDE(SUM(mart_mrr_bridge[churned_mrr_ntd]), SUM(mart_mrr_bridge[starting_mrr_ntd]))
+		formatString: 0.00%
+		displayFolder: MRR Bridge
+		lineageTag: d590b1ad-d8fb-5008-8a53-2697935af9a4
+
+	measure 'Voluntary or Manual MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_voluntary_or_manual_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: 098273f4-fb11-5294-adee-8f0e3cd01912
+
+	measure 'Explicit Cancel MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_explicit_cancel_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: e09bdd16-9855-5fff-90b7-0c4dab765467
+
+	measure 'Explicit Cancel (M NTD)' = DIVIDE([Explicit Cancel MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 03e7e226-d71e-537c-a3e7-7ba708705ec9
+
+	measure 'Manual Non-Renewal MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_manual_non_renewal_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: b89863ed-d8bd-594f-8a59-ef322d76cf91
+
+	measure 'Manual Non-Renewal (M NTD)' = DIVIDE([Manual Non-Renewal MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 088159e6-a852-513b-8d30-507e7994af35
+
+	measure 'Passive MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_passive_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: 2ab4afbb-44af-5d0b-9afc-da5df4d3589e
+
+	measure 'Passive (M NTD)' = DIVIDE([Passive MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 30ae6900-b243-5e4f-8002-e67f66e7282a
+
+	measure 'Other Churned MRR (NTD)' = SUM(mart_mrr_bridge[churned_mrr_other_ntd])
+		formatString: #,0.00
+		displayFolder: MRR Bridge
+		lineageTag: 0117e6a0-1c30-5f98-a4fb-e2fc951e21fd
+
+	measure 'Other Churned (M NTD)' = DIVIDE([Other Churned MRR (NTD)], 1000000)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: e1225006-3061-5c5f-84ea-bcf06d9505b9
+
+	measure 'Voluntary or Manual Share' = DIVIDE([Voluntary or Manual MRR (NTD)], [Total Churned MRR (NTD)])
+		formatString: 0.0%
+		displayFolder: MRR Bridge
+		lineageTag: 7ebae90d-af97-5a23-ac8d-780c03c2b793
+
+	measure 'Passive Share' = DIVIDE([Passive MRR (NTD)], [Total Churned MRR (NTD)])
+		formatString: 0.0%
+		displayFolder: MRR Bridge
+		lineageTag: dc1cb27c-733f-5221-b8c6-159faba5c870
+
+	measure 'MRR Bridge Value (M NTD)' =
+			VAR StepNum = SELECTEDVALUE(BridgeStep[step_order])
+			RETURN
+			DIVIDE(
+			    SWITCH(
+			        StepNum,
+			        1, [Opening MRR (NTD)],
+			        2, SUM(mart_mrr_bridge[new_mrr_ntd]),
+			        3, SUM(mart_mrr_bridge[reactivation_mrr_ntd]),
+			        4, SUM(mart_mrr_bridge[expansion_mrr_ntd]),
+			        5, -SUM(mart_mrr_bridge[contraction_mrr_ntd]),
+			        6, -SUM(mart_mrr_bridge[churned_mrr_ntd]),
+			        BLANK()
+			    ),
+			    1000000
+			)
+		formatString: 0.0"M"
+		displayFolder: MRR Bridge
+		lineageTag: 36f22cb8-12da-5854-91e2-accd1db1f7cb
+
+	measure 'Retention Heatmap Color' =
+			VAR r = [Logo Retention Rate]
+			RETURN
+			IF(
+			    ISBLANK(r),
+			    BLANK(),
+			    SWITCH(
+			        TRUE(),
+			        r >= 0.90, "#93C5FD",
+			        r >= 0.80, "#BFDBFE",
+			        r >= 0.70, "#E0F2FE",
+			        r >= 0.60, "#FEF3C7",
+			        "#FEE2E2"
+			    )
+			)
+		displayFolder: Retention
+		lineageTag: 78226b67-81d7-51ec-8d51-02b10328ee55
+
+	measure 'Logo Retention Rate' =
+			VAR Retained = SUM(mart_cohort_retention[retained_members])
+			VAR Eligible = CALCULATE(
+			    SUM(mart_cohort_retention[cohort_size_members]),
+			    NOT ISBLANK(mart_cohort_retention[retained_members])
+			)
+			RETURN DIVIDE(Retained, Eligible)
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: 7461341c-6634-5e67-abd3-7c5a79fc26ef
+
+	measure 'Matched MoM Drop (pp)' =
+			VAR CurrentMoL = SELECTEDVALUE(mart_cohort_retention[month_of_life])
+			RETURN
+			IF(
+			    ISBLANK(CurrentMoL) || CurrentMoL = 0,
+			    BLANK(),
+			    VAR CohortsAtK =
+			        CALCULATETABLE(
+			            VALUES(mart_cohort_retention[cohort_month]),
+			            NOT ISBLANK(mart_cohort_retention[retained_members])
+			        )
+			    VAR CurrRetained = SUM(mart_cohort_retention[retained_members])
+			    VAR PrevRetained =
+			        CALCULATE(
+			            SUM(mart_cohort_retention[retained_members]),
+			            REMOVEFILTERS(mart_cohort_retention[month_of_life]),
+			            mart_cohort_retention[month_of_life] = CurrentMoL - 1,
+			            KEEPFILTERS(CohortsAtK)
+			        )
+			    VAR CohortBase =
+			        CALCULATE(
+			            SUM(mart_cohort_retention[cohort_size_members]),
+			            NOT ISBLANK(mart_cohort_retention[retained_members])
+			        )
+			    RETURN DIVIDE(PrevRetained - CurrRetained, CohortBase)
+			)
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: f4a526a7-2e6f-5323-b9d1-af6a5020090a
+
+	measure 'M1 Logo Retention' = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "all", mart_cohort_retention[month_of_life] = 1)
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: c87c762f-6164-5d5a-9c48-d70a3c5cf714
+
+	measure 'M6 Logo Retention' = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "all", mart_cohort_retention[month_of_life] = 6)
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: abfc86e4-a63c-5b21-b092-82d992b10702
+
+	measure 'M12 Logo Retention' = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "all", mart_cohort_retention[month_of_life] = 12)
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: d653e6e5-99cd-55b4-a2fb-21ba9d29d875
+
+	measure 'M12 Auto-Renew vs Manual' =
+			VAR AutoR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "auto_renew", mart_cohort_retention[month_of_life] = 12)
+			VAR ManR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "manual", mart_cohort_retention[month_of_life] = 12)
+			RETURN FORMAT(AutoR, "0.0%") & " vs " & FORMAT(ManR, "0.0%")
+		displayFolder: Retention
+		lineageTag: 5f9dace4-c84a-513a-8836-7ec0a588e555
+
+	measure 'Empirical LTV 12m (NTD)' =
+			VAR BaseTable = FILTER(mart_unit_economics, NOT ISBLANK(mart_unit_economics[empirical_ltv_12m_ntd]))
+			VAR Num = SUMX(BaseTable, mart_unit_economics[empirical_ltv_12m_ntd] * mart_unit_economics[eligible_members_12m])
+			VAR Den = SUMX(BaseTable, mart_unit_economics[eligible_members_12m])
+			RETURN DIVIDE(Num, Den)
+		formatString: #,0
+		displayFolder: Unit Economics
+		lineageTag: e30da5a4-1c64-582b-87c2-c842cc7f45a2
+
+	measure 'Max CAC 3x 12m (NTD)' = DIVIDE([Empirical LTV 12m (NTD)], 3.0)
+		formatString: #,0
+		displayFolder: Unit Economics
+		lineageTag: 97e0a7e8-90a6-57d8-8d91-439f25b26dcf
+
+	measure 'LTV to CAC 12m (Assumed)' =
+			VAR Ltv = CALCULATE([Empirical LTV 12m (NTD)], mart_unit_economics[auto_renew_segment] = "all", mart_unit_economics[cac_scenario_label] = "150_ntd")
+			VAR Cac = CALCULATE(AVERAGE(mart_unit_economics[cac_ntd]), mart_unit_economics[auto_renew_segment] = "all", mart_unit_economics[cac_scenario_label] = "150_ntd")
+			RETURN DIVIDE(Ltv, Cac)
+		formatString: 0.00"x"
+		displayFolder: Unit Economics
+		lineageTag: d9d5745d-31d6-5f8c-b1a0-c6cefbe77de8
+
+	measure 'Segment Monthly Churn Rate' = DIVIDE(SUM(mart_churn_profiles[churned_spells]), SUM(mart_churn_profiles[member_months_at_risk]))
+		formatString: 0.00%
+		displayFolder: Profiles
+		lineageTag: 4c24cf12-8023-5d1c-9c2f-80a5ea762996
+
+	measure 'Segment Churned MRR (NTD)' = SUM(mart_churn_profiles[churned_mrr_ntd])
+		formatString: #,0.0,,"M"
+		displayFolder: Profiles
+		lineageTag: fff3f9a0-60f7-52e3-b991-1a6d700932a6
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 01f8f47c-8234-556f-818f-af92e1e1dd89
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = Int64.Type], {{1}})
+				in
+				    Source

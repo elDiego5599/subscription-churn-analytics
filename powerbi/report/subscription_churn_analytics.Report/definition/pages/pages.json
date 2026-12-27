@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p01executiveoverview",
+    "p02cohortretention00",
+    "p03churnprofiles0000"
+  ],
+  "activePageName": "p01executiveoverview"
+}

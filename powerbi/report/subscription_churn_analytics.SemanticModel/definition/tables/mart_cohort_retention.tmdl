@@ -1,0 +1,145 @@
+table mart_cohort_retention
+	lineageTag: 162738c9-3226-5eb2-a870-fb123748eaad
+
+	column cohort_slice
+		dataType: string
+		lineageTag: 7b7681ec-581c-597b-a465-4172fb574889
+		summarizeBy: none
+		sourceColumn: cohort_slice
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_segment_type
+		dataType: string
+		lineageTag: e93e283b-42fd-5593-a9e3-ed29e0f981c6
+		summarizeBy: none
+		sourceColumn: cohort_segment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_segment_value
+		dataType: string
+		lineageTag: 53c89bf3-7a4c-5972-bac7-54d02c0493db
+		summarizeBy: none
+		sourceColumn: cohort_segment_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: ba46a013-21fb-5d8b-9019-5740abe588cc
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_of_life
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d011a74-36dd-5141-b4d8-4539d3745026
+		summarizeBy: none
+		sourceColumn: month_of_life
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_complete_observable_month
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 255a73fe-3db7-57f4-97a4-b9627dea48f1
+		summarizeBy: none
+		sourceColumn: latest_complete_observable_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_size_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0be8c3c8-9eea-55df-99ee-cb97587efd95
+		summarizeBy: sum
+		sourceColumn: cohort_size_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_month_0_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 88b78e11-dcdc-59c4-8622-fb36bbab783b
+		summarizeBy: sum
+		sourceColumn: cohort_month_0_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column retained_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8b44665f-973e-5359-a862-daa65161f7cf
+		summarizeBy: sum
+		sourceColumn: retained_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column logo_retention_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 255372a2-854b-5bfb-8fa7-9c850d575dc5
+		summarizeBy: none
+		sourceColumn: logo_retention_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column grr_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 90e6f829-c3ed-51e2-8bac-1279f72bdc67
+		summarizeBy: none
+		sourceColumn: grr_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column nrr_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 4efec7e9-799e-5408-995a-09052690cf0a
+		summarizeBy: none
+		sourceColumn: nrr_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column meets_privacy_threshold
+		dataType: boolean
+		lineageTag: 8620780d-63a6-52c6-a1c8-f4b80a72e94f
+		summarizeBy: none
+		sourceColumn: meets_privacy_threshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_label
+		dataType: string
+		lineageTag: 9869f2fa-17ec-5758-8c7a-b8bf180d9c95
+		sortByColumn: cohort_month
+		summarizeBy: none
+		sourceColumn: cohort_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_label
+		dataType: string
+		lineageTag: bc0a0070-7a97-5ce0-85c4-5621710d4b48
+		summarizeBy: none
+		sourceColumn: segment_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_cohort_retention = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\mart_cohort_retention.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Nullified = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"retained_members", "logo_retention_rate", "grr_rate", "nrr_rate"}),
+				    Typed = Table.TransformColumnTypes(Nullified, {{"cohort_slice", type text}, {"cohort_segment_type", type text}, {"cohort_segment_value", type text}, {"cohort_month", type date}, {"month_of_life", Int64.Type}, {"latest_complete_observable_month", type date}, {"cohort_size_members", Int64.Type}, {"cohort_month_0_mrr_ntd", type number}, {"retained_members", Int64.Type}, {"logo_retention_rate", type number}, {"grr_rate", type number}, {"nrr_rate", type number}, {"meets_privacy_threshold", type logical}}, "en-US"),
+				    WithLabel = Table.AddColumn(Typed, "cohort_label", each Date.ToText([cohort_month], "yyyy-MM"), type text),
+				    WithSeg = Table.AddColumn(WithLabel, "segment_label", each if [cohort_segment_value] = "auto_renew" then "Auto-Renew" else if [cohort_segment_value] = "manual" then "Manual" else if [cohort_segment_value] = "annual" then "Annual" else if [cohort_segment_value] = "semiannual" then "Semiannual" else if [cohort_segment_value] = "quarterly" then "Quarterly" else if [cohort_segment_value] = "monthly" then "Monthly" else "All Acquisition", type text)
+				in
+				    WithSeg

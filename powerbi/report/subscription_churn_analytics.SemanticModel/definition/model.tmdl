@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolderPath","mart_mrr_bridge","mart_cohort_retention","mart_unit_economics","mart_churn_profiles","BridgeStep","_Measures"]
+
+ref table mart_mrr_bridge
+ref table mart_cohort_retention
+ref table mart_unit_economics
+ref table mart_churn_profiles
+ref table BridgeStep
+ref table _Measures
+
+ref cultureInfo en-US

@@ -1,0 +1,35 @@
+table BridgeStep
+	lineageTag: 57888ffc-b818-5b57-a354-9166c8855e99
+
+	column step_order
+		dataType: int64
+		formatString: 0
+		lineageTag: e6057ccc-3f39-58ee-a6fe-260c6e80d322
+		summarizeBy: none
+		sourceColumn: step_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column step_label
+		dataType: string
+		lineageTag: dec94bcb-69c0-5a1a-ab26-4427e9fd7a32
+		sortByColumn: step_order
+		summarizeBy: none
+		sourceColumn: step_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BridgeStep = m
+		mode: import
+		source =
+				#table(
+				    type table [step_order = Int64.Type, step_label = text],
+				    {
+				        {1, "Starting MRR"},
+				        {2, "New MRR"},
+				        {3, "Reactivation"},
+				        {4, "Expansion"},
+				        {5, "Contraction"},
+				        {6, "Churned MRR"}
+				    }
+				)

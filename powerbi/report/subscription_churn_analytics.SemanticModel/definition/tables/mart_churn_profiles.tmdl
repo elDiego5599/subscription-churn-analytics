@@ -1,0 +1,201 @@
+table mart_churn_profiles
+	lineageTag: f38c42ec-19e2-5876-9e6f-b26708f7a617
+
+	column profile_dimension
+		dataType: string
+		lineageTag: 038655d8-d1af-5095-861c-1d726297f013
+		summarizeBy: none
+		sourceColumn: profile_dimension
+
+		annotation SummarizationSetBy = Automatic
+
+	column profile_value
+		dataType: string
+		lineageTag: dc07dc04-e6f6-588f-a971-b4e7a785aaf1
+		summarizeBy: none
+		sourceColumn: profile_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_months_at_risk
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9d7bfd42-84e4-55c0-b50f-5937f1894d79
+		summarizeBy: sum
+		sourceColumn: member_months_at_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column distinct_members
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2c9bacb3-c7e6-534a-93cb-46e4bbeef4db
+		summarizeBy: sum
+		sourceColumn: distinct_members
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_spells
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2afd263d-bd57-55b9-bb47-dde34f146444
+		summarizeBy: sum
+		sourceColumn: churned_spells
+
+		annotation SummarizationSetBy = Automatic
+
+	column monthly_churn_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 282e9828-659d-56d7-a9d2-246cf65f48e4
+		summarizeBy: none
+		sourceColumn: monthly_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column explicit_cancel_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: fabcd152-03b8-5eda-813b-ccdf18ab6252
+		summarizeBy: none
+		sourceColumn: explicit_cancel_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column manual_non_renewal_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: e690829e-15c5-5ccd-a349-ad4246069af9
+		summarizeBy: none
+		sourceColumn: manual_non_renewal_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column auto_renew_lapse_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d33be0f4-5f1b-5d1e-98ba-f589221dbf16
+		summarizeBy: none
+		sourceColumn: auto_renew_lapse_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column other_churn_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 19ba1d08-95e5-5d38-9a1b-7e9b8365682c
+		summarizeBy: none
+		sourceColumn: other_churn_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_mrr_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 01f2635f-531c-574d-82fd-fcfe1f045f86
+		summarizeBy: sum
+		sourceColumn: churned_mrr_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_monthly_hours
+		dataType: double
+		formatString: 0.0
+		lineageTag: 55028731-33cb-5e5a-9596-aaacc39435a8
+		summarizeBy: none
+		sourceColumn: avg_monthly_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_active_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: d4ace725-226c-50f3-a8de-956276bd0afe
+		summarizeBy: none
+		sourceColumn: avg_active_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column trial_to_paid_conversion_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 04452b2e-13a1-5e50-847c-d22cbf71325d
+		summarizeBy: none
+		sourceColumn: trial_to_paid_conversion_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column meets_privacy_threshold
+		dataType: boolean
+		lineageTag: f205b3dd-adc8-54b6-9db5-ff019f4aeec1
+		summarizeBy: none
+		sourceColumn: meets_privacy_threshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_display
+		dataType: string
+		lineageTag: d20be918-eed2-5772-9be1-abe0f394907c
+		summarizeBy: none
+		sourceColumn: segment_display
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_key_segment
+		dataType: boolean
+		lineageTag: 1ef9bb6d-6bfa-575c-aea9-bb5ddad90f7b
+		summarizeBy: none
+		sourceColumn: is_key_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column usage_display
+		dataType: string
+		lineageTag: 7f9f3f1d-dde6-5578-832a-a9a3bcc8288e
+		sortByColumn: usage_order
+		summarizeBy: none
+		sourceColumn: usage_display
+
+		annotation SummarizationSetBy = Automatic
+
+	column usage_order
+		dataType: int64
+		lineageTag: d109c012-d81b-523b-b852-662003aac7f5
+		summarizeBy: none
+		sourceColumn: usage_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column pricing_display
+		dataType: string
+		lineageTag: bd7df843-4564-5360-a81d-ddc81f5f254d
+		sortByColumn: pricing_order
+		summarizeBy: none
+		sourceColumn: pricing_display
+
+		annotation SummarizationSetBy = Automatic
+
+	column pricing_order
+		dataType: int64
+		lineageTag: 24a9e84d-5d1a-5e8a-b4a4-a905424690aa
+		summarizeBy: none
+		sourceColumn: pricing_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_churn_profiles = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\mart_churn_profiles.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Nullified = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"trial_to_paid_conversion_rate"}),
+				    Typed = Table.TransformColumnTypes(Nullified, {{"profile_dimension", type text}, {"profile_value", type text}, {"member_months_at_risk", Int64.Type}, {"distinct_members", Int64.Type}, {"churned_spells", Int64.Type}, {"monthly_churn_rate", type number}, {"explicit_cancel_share", type number}, {"manual_non_renewal_share", type number}, {"auto_renew_lapse_share", type number}, {"other_churn_share", type number}, {"churned_mrr_ntd", type number}, {"avg_monthly_hours", type number}, {"avg_active_days", type number}, {"trial_to_paid_conversion_rate", type number}, {"meets_privacy_threshold", type logical}}, "en-US"),
+				    WithSeg = Table.AddColumn(Typed, "segment_display", each if [profile_dimension] = "auto_renew" and [profile_value] = "manual" then "Manual Renewal" else if [profile_dimension] = "auto_renew" and [profile_value] = "auto_renew" then "Auto-Renew" else if [profile_dimension] = "plan_bucket" and [profile_value] = "monthly" then "Plan: Monthly" else if [profile_dimension] = "plan_bucket" and [profile_value] = "quarterly" then "Plan: Quarterly" else if [profile_dimension] = "plan_bucket" and [profile_value] = "semiannual" then "Plan: Semiannual" else if [profile_dimension] = "plan_bucket" and [profile_value] = "annual" then "Plan: Annual" else if [profile_dimension] = "channel" and [profile_value] = "channel_4" then "Channel 4" else if [profile_dimension] = "channel" and [profile_value] = "channel_3" then "Channel 3" else if [profile_dimension] = "channel" and [profile_value] = "channel_9" then "Channel 9" else if [profile_dimension] = "channel" and [profile_value] = "channel_7" then "Channel 7" else if [profile_dimension] = "age_band" and [profile_value] = "13-24" then "Age 13-24" else if [profile_dimension] = "age_band" and [profile_value] = "45+" then "Age 45+" else [profile_dimension] & ": " & [profile_value], type text),
+				    WithKey = Table.AddColumn(WithSeg, "is_key_segment", each List.Contains({"Manual Renewal","Auto-Renew","Plan: Monthly","Plan: Quarterly","Plan: Annual","Channel 4","Channel 3","Channel 7","Age 13-24","Age 45+"}, [segment_display]), type logical),
+				    WithUsage = Table.AddColumn(WithKey, "usage_display", each if [profile_value] = "no_prior_usage" then "No prior usage" else if [profile_value] = "drop_gt_50pct" then "Drop >50%" else if [profile_value] = "drop_20_to_50pct" then "Drop 20-50%" else if [profile_value] = "increase_gt_20pct" then "Increase >20%" else if [profile_value] = "stable" then "Stable (baseline)" else [profile_value], type text),
+				    WithUsageOrd = Table.AddColumn(WithUsage, "usage_order", each if [profile_value] = "no_prior_usage" then 1 else if [profile_value] = "drop_gt_50pct" then 2 else if [profile_value] = "drop_20_to_50pct" then 3 else if [profile_value] = "increase_gt_20pct" then 4 else if [profile_value] = "stable" then 5 else 99, Int64.Type),
+				    WithPrice = Table.AddColumn(WithUsageOrd, "pricing_display", each if [profile_value] = "free_trial_user" then "Free Trial" else if [profile_value] = "free_and_discount_user" then "Trial + Discount" else if [profile_value] = "full_price_only" then "Full Price" else if [profile_value] = "discount_user" then "Discount Only" else [profile_value], type text),
+				    WithPriceOrd = Table.AddColumn(WithPrice, "pricing_order", each if [profile_value] = "free_trial_user" then 1 else if [profile_value] = "free_and_discount_user" then 2 else if [profile_value] = "full_price_only" then 3 else if [profile_value] = "discount_user" then 4 else 99, Int64.Type)
+				in
+				    WithPriceOrd

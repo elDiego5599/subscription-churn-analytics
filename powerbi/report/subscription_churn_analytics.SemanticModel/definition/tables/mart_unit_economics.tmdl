@@ -1,0 +1,267 @@
+table mart_unit_economics
+	lineageTag: 280d2471-500f-5c70-8d1a-ea1f9b775b61
+
+	column registered_via
+		dataType: int64
+		formatString: 0
+		lineageTag: 71376dcc-e5f5-5b3f-902a-157f6b400f57
+		summarizeBy: none
+		sourceColumn: registered_via
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_label
+		dataType: string
+		lineageTag: dac9fb22-527d-5552-998f-a481f60349b8
+		summarizeBy: none
+		sourceColumn: channel_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column auto_renew_segment
+		dataType: string
+		lineageTag: b319f9ed-5a8f-55df-8b51-6e89d52fedcb
+		summarizeBy: none
+		sourceColumn: auto_renew_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column cac_scenario_label
+		dataType: string
+		lineageTag: f13c08d3-e70f-52cd-89e0-4ddc6242b392
+		summarizeBy: none
+		sourceColumn: cac_scenario_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column cac_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ca1fc88c-97ca-5d98-9fe5-b4e7b8ad340c
+		summarizeBy: none
+		sourceColumn: cac_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_assumption
+		dataType: boolean
+		lineageTag: f44c90e6-3809-5639-962a-b892cbcb4192
+		summarizeBy: none
+		sourceColumn: is_assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_margin_assumption
+		dataType: boolean
+		lineageTag: 6db1dd43-0565-5055-a11d-fd8f21c0ddd0
+		summarizeBy: none
+		sourceColumn: is_margin_assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_formula_ceiling
+		dataType: boolean
+		lineageTag: b3611147-d0fa-55f9-a5ac-6938d90f87c3
+		summarizeBy: none
+		sourceColumn: is_formula_ceiling
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin_assumption
+		dataType: double
+		formatString: 0.0%
+		lineageTag: be23fb44-6fac-54bf-9086-fafe10b305c5
+		summarizeBy: none
+		sourceColumn: gross_margin_assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: a904cde6-7695-5fea-96c6-95c9508c93c2
+		summarizeBy: sum
+		sourceColumn: member_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column meets_privacy_threshold
+		dataType: boolean
+		lineageTag: cc6fe9b7-8ef8-5b43-be5d-e05e0bee7a02
+		summarizeBy: none
+		sourceColumn: meets_privacy_threshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_members_3m
+		dataType: int64
+		formatString: #,0
+		lineageTag: 17331cbf-021d-5480-9388-23cabf9306ab
+		summarizeBy: sum
+		sourceColumn: eligible_members_3m
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_members_6m
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8ca9732a-37e7-54f5-8e0e-816242d034eb
+		summarizeBy: sum
+		sourceColumn: eligible_members_6m
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_members_12m
+		dataType: int64
+		formatString: #,0
+		lineageTag: ce088077-9c49-501c-b5b7-bf614fac4dc7
+		summarizeBy: sum
+		sourceColumn: eligible_members_12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_members_24m
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9b97a8ef-67ef-5125-81d4-6286c3163bd8
+		summarizeBy: sum
+		sourceColumn: eligible_members_24m
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_3m_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fb087220-656a-5203-bd58-ecf0e922a98b
+		summarizeBy: none
+		sourceColumn: empirical_ltv_3m_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_6m_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a839d1ff-3b35-51fd-9490-605966383788
+		summarizeBy: none
+		sourceColumn: empirical_ltv_6m_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_12m_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 51092ed0-4a28-5a8c-aa31-53e3e7ef742b
+		summarizeBy: none
+		sourceColumn: empirical_ltv_12m_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_24m_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 606125f3-13d8-5a29-9fcc-096cc79defa2
+		summarizeBy: none
+		sourceColumn: empirical_ltv_24m_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_12m_gm25_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 70a01cad-8727-5b64-9a71-b15c46447623
+		summarizeBy: none
+		sourceColumn: empirical_ltv_12m_gm25_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_12m_gm30_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f9f3f9e0-d4a6-59c8-bcda-c586671eee29
+		summarizeBy: none
+		sourceColumn: empirical_ltv_12m_gm30_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column empirical_ltv_12m_gm35_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: efbf2919-7548-5c06-9907-95ebeeb82965
+		summarizeBy: none
+		sourceColumn: empirical_ltv_12m_gm35_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_cac_3x_12m_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 07099db2-3c1e-507d-95a6-cab024625e22
+		summarizeBy: none
+		sourceColumn: max_cac_3x_12m_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column arpu_monthly_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cf34bc66-607b-5c85-aa1e-d898a4d66878
+		summarizeBy: none
+		sourceColumn: arpu_monthly_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column monthly_churn_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 2ca00a44-15c4-5e5f-aa83-153f833e56f7
+		summarizeBy: none
+		sourceColumn: monthly_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column formula_ltv_ceiling_ntd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 30ea9452-ac62-5ae9-aafb-8ec77635b48c
+		summarizeBy: none
+		sourceColumn: formula_ltv_ceiling_ntd
+
+		annotation SummarizationSetBy = Automatic
+
+	column ltv_to_cac_12m
+		dataType: double
+		formatString: 0.00
+		lineageTag: d33baf84-1d04-551c-98f0-30cabdc82bfa
+		summarizeBy: none
+		sourceColumn: ltv_to_cac_12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column payback_months
+		dataType: double
+		formatString: 0.0
+		lineageTag: 1963b716-e78b-5ac2-a5a9-f2ab7d727f84
+		summarizeBy: none
+		sourceColumn: payback_months
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_display
+		dataType: string
+		lineageTag: 8cb9eef0-e6f0-55ad-b108-be52049ffe2e
+		summarizeBy: none
+		sourceColumn: channel_display
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_unit_economics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\mart_unit_economics.csv"), [Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Nullified = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"empirical_ltv_3m_ntd","empirical_ltv_6m_ntd","empirical_ltv_12m_ntd","empirical_ltv_24m_ntd","empirical_ltv_12m_gm25_ntd","empirical_ltv_12m_gm30_ntd","empirical_ltv_12m_gm35_ntd","max_cac_3x_12m_ntd","ltv_to_cac_12m","payback_months"}),
+				    Typed = Table.TransformColumnTypes(Nullified, {{"registered_via", Int64.Type}, {"channel_label", type text}, {"auto_renew_segment", type text}, {"cac_scenario_label", type text}, {"cac_ntd", type number}, {"is_assumption", type logical}, {"is_margin_assumption", type logical}, {"is_formula_ceiling", type logical}, {"gross_margin_assumption", type number}, {"member_count", Int64.Type}, {"meets_privacy_threshold", type logical}, {"eligible_members_3m", Int64.Type}, {"eligible_members_6m", Int64.Type}, {"eligible_members_12m", Int64.Type}, {"eligible_members_24m", Int64.Type}, {"empirical_ltv_3m_ntd", type number}, {"empirical_ltv_6m_ntd", type number}, {"empirical_ltv_12m_ntd", type number}, {"empirical_ltv_24m_ntd", type number}, {"empirical_ltv_12m_gm25_ntd", type number}, {"empirical_ltv_12m_gm30_ntd", type number}, {"empirical_ltv_12m_gm35_ntd", type number}, {"max_cac_3x_12m_ntd", type number}, {"arpu_monthly_ntd", type number}, {"monthly_churn_rate", type number}, {"formula_ltv_ceiling_ntd", type number}, {"ltv_to_cac_12m", type number}, {"payback_months", type number}}, "en-US"),
+				    WithDisp = Table.AddColumn(Typed, "channel_display", each if [channel_label] = "unknown" then "Unknown (-1)" else "Channel " & Text.AfterDelimiter([channel_label], "channel_"), type text)
+				in
+				    WithDisp
