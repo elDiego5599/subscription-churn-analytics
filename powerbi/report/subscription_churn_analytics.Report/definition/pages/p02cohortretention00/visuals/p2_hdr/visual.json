@@ -20,7 +20,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Subscription Churn Analytics  |  Cohort Retention & Survival",
+                    "value": "Subscription Churn Analytics  |  Cohort Retention",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "16pt",
@@ -34,7 +34,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Acquisition cohorts only (pre-2015 left-censored legacy slice excluded). Unobserved future cells remain blank, never zero.",
+                    "value": "KPIs and curves span all 26 acquisition cohorts (2015-01 to 2017-02; pre-2015 legacy excluded). Heatmap focuses on 2016-01 to 2017-02; active-at-month-k includes reactivations.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

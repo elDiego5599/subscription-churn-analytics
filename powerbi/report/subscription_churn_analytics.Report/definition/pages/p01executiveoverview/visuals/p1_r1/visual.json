@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sized impact: ~2.4M NTD/yr MRR saved at 10% conversion (~4.9M at 20%, applying 60% relative churn cut). Track: Manual-to-auto % & M1.",
+                    "value": "Observational upper bound: ~2.4M-4.9M NTD/yr at 10-20% conversion if migrated users match auto-renew rates. Track: Auto-renew % & M1.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

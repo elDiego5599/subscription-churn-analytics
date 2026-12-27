@@ -250,7 +250,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Survival: Auto-Renew vs Manual (M0 to M18)'"
+                  "Value": "'Active Retention: Auto-Renew vs Manual (M0 to M18)'"
                 }
               }
             },

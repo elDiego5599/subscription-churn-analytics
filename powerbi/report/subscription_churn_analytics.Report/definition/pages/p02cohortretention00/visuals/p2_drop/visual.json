@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Matched MoM Drop (pp)"
+                  "Property": "Matched Net Drop (% of M0)"
                 }
               },
-              "queryRef": "_Measures.Matched MoM Drop (pp)",
-              "nativeQueryRef": "Matched MoM Drop (pp)"
+              "queryRef": "_Measures.Matched Net Drop (% of M0)",
+              "nativeQueryRef": "Matched Net Drop (% of M0)"
             }
           ]
         }
@@ -221,7 +221,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Matched Cohort Drop (% of M0 Base, M1 to M15)'"
+                  "Value": "'Matched Net Cohort Drop (% of M0 Base, M1 to M15)'"
                 }
               }
             },

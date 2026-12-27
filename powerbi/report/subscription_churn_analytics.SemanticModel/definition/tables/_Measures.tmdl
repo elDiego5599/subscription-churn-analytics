@@ -154,7 +154,7 @@ table _Measures
 		displayFolder: Retention
 		lineageTag: 7461341c-6634-5e67-abd3-7c5a79fc26ef
 
-	measure 'Matched MoM Drop (pp)' =
+	measure 'Matched Net Drop (% of M0)' =
 			VAR CurrentMoL = SELECTEDVALUE(mart_cohort_retention[month_of_life])
 			RETURN
 			IF(
@@ -182,7 +182,7 @@ table _Measures
 			)
 		formatString: 0.0%
 		displayFolder: Retention
-		lineageTag: f4a526a7-2e6f-5323-b9d1-af6a5020090a
+		lineageTag: df7ed5a6-83f0-5925-a110-c9136af1bf5d
 
 	measure 'M1 Logo Retention' = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "all", mart_cohort_retention[month_of_life] = 1)
 		formatString: 0.0%
@@ -203,12 +203,20 @@ table _Measures
 			VAR AutoR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "auto_renew", mart_cohort_retention[month_of_life] = 12)
 			VAR ManR = CALCULATE([Logo Retention Rate], mart_cohort_retention[cohort_slice] = "acquisition", mart_cohort_retention[cohort_segment_type] = "auto_renew", mart_cohort_retention[cohort_segment_value] = "manual", mart_cohort_retention[month_of_life] = 12)
 			RETURN (AutoR - ManR) * 100
-		formatString: +0.0" pp"
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
 		displayFolder: Retention
 		lineageTag: e94e3d9a-2851-5e58-9877-f3d05eed3e5f
 
 	measure 'Empirical LTV 12m (NTD)' =
-			VAR BaseTable = FILTER(mart_unit_economics, NOT ISBLANK(mart_unit_economics[empirical_ltv_12m_ntd]))
+			VAR UseAllAr = NOT ISFILTERED(mart_unit_economics[auto_renew_segment])
+			VAR UseDefaultCac = NOT ISFILTERED(mart_unit_economics[cac_scenario_label])
+			VAR BaseTable =
+			    FILTER(
+			        mart_unit_economics,
+			        NOT ISBLANK(mart_unit_economics[empirical_ltv_12m_ntd])
+			            && (NOT UseAllAr || mart_unit_economics[auto_renew_segment] = "all")
+			            && (NOT UseDefaultCac || mart_unit_economics[cac_scenario_label] = "150_ntd")
+			    )
 			VAR Num = SUMX(BaseTable, mart_unit_economics[empirical_ltv_12m_ntd] * mart_unit_economics[eligible_members_12m])
 			VAR Den = SUMX(BaseTable, mart_unit_economics[eligible_members_12m])
 			RETURN DIVIDE(Num, Den)
@@ -233,11 +241,6 @@ table _Measures
 		formatString: 0.00%
 		displayFolder: Profiles
 		lineageTag: 4c24cf12-8023-5d1c-9c2f-80a5ea762996
-
-	measure 'Segment Churned MRR (NTD)' = SUM(mart_churn_profiles[churned_mrr_ntd])
-		formatString: #,0.0,,"M"
-		displayFolder: Profiles
-		lineageTag: fff3f9a0-60f7-52e3-b991-1a6d700932a6
 
 	column Placeholder
 		dataType: int64

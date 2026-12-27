@@ -34,7 +34,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Segment churn rates from full complete window (2015-01 to 2017-02; cells >= 50 members). Clean-window pricing nuance noted below.",
+                    "value": "Full complete window (2015-01 to 2017-02; cells >= 50). Spring 2015 imputed-duration anomaly elevates full-window other-cause churn across segments; see clean-window note.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

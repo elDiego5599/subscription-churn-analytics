@@ -48,7 +48,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "  Deep blue: >= 90%    |    Medium blue: 80-89%",
+                    "value": "  Deep blue: >= 90%    |    Medium blue: 80-89.9%",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "  Light blue: 70-79%   |    Amber: 60-69%",
+                    "value": "  Light blue: 70-79.9% |    Amber: 60-69.9%",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -90,7 +90,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "4pt",
+                      "fontSize": "2pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -114,7 +114,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "- Month 1 is the largest single drop across every 2016-2017 cohort (10.7 to 21.8 pp).",
+                    "value": "- Month 1 is the largest drop across every 2016-2017 cohort (10.7 to 21.8 pp).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -127,7 +127,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "- Cohorts acquired in 2016-06 to 2016-11 hold 85.9-89.3% at M1 (vs 78.2-83.5% in early 2016).",
+                    "value": "- Cohorts acquired in 2016-06 to 2016-11 hold 85.8-89.3% at M1 (vs 78.2-83.5% in early 2016).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -153,10 +153,23 @@
               {
                 "textRuns": [
                   {
+                    "value": "- Active-at-month-k includes reactivations, driving the Aug 2016 rebound in 2016-01 to 2016-05 cohorts.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "8.5pt",
+                      "color": "#334155"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "4pt",
+                      "fontSize": "2pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -166,7 +179,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Note: Pre-2015 left-censored legacy subscribers are excluded from acquisition cohorts so every curve starts at a true M0.",
+                    "value": "Note: Pre-2015 left-censored legacy subscribers are excluded so every cohort starts at true M0.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",
@@ -256,28 +269,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "10D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "16D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "16D"
                 }
               }
             }

@@ -48,7 +48,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Segment: Auto-renew lapse (19.0M NTD lost in 14m, 16.3M/yr; 11.8M concentrated in Mar 2016 spike).",
+                    "value": "Segment: Auto-renew lapse (7.2M NTD over 13 non-spike months = 6.7M/yr; 19.0M/14m incl. 11.8M Mar 2016 spike).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",
@@ -61,7 +61,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sized impact: ~4.9M NTD/yr MRR saved at 30% recovery (1.5M gross profit at 30% GM). Track: Passive lapse recovery rate.",
+                    "value": "Sized impact (30% recovery): ~2.0M NTD/yr ex-spike (0.6M GP at 30% GM); up to ~4.9M/yr incl. spike. Track: Lapse recovery rate.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.5pt",

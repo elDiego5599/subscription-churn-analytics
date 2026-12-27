@@ -250,7 +250,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Survival by Plan Length (M0 to M18)'"
+                  "Value": "'Active Cohort Retention by Plan (M0 to M18)'"
                 }
               }
             },
