@@ -24,6 +24,10 @@ dbt/.user.yml
 .env
 .DS_Store
 
+# Power BI Desktop local cache and user state
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json
+
 # Private planning notes, kept local
 MASTER_PLAN.md
 docs/superpowers/
